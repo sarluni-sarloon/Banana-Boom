@@ -82,6 +82,6 @@ El proyecto compila y tiene el flujo completo montado. **No está estable ni pro
 
 **Trampas conocidas**
 - El ganador sale bien porque dos errores se compensan (BB-006): corrígelos juntos.
-- Para probar audio y flujo, empieza en `Menu`. Iniciar en `GamePlay` produce un error por falta de `AudioManager`.
+- Para probar audio y flujo, empieza en `Menu`. Iniciar en `GamePlay` ya no lanza excepción (BB-019, en revisión), pero esa escena no tendrá música porque falta `AudioManager`.
 - Las clases no siempre coinciden con el nombre del archivo (`PlayerJoinScript.cs` contiene `PlayerInitialScript`).
 - Cinco scripts no están en UTF-8: cuida la codificación al editarlos.

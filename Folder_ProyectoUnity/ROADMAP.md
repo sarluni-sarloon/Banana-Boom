@@ -6,11 +6,17 @@ Estado: `Pendiente`, `En curso`, `En revisión`, `Hecho`. Antes de empezar, anot
 ## Fase 1 — Recuperación de estabilidad
 | ID | P | Tarea | Listo cuando | Estado | Responsable |
 |---|---|---|---|---|---|
-| F1-01 | P0 | Revisar `git status` y guardar un punto de partida en Git (con autorización) | Existe un commit base | Pendiente | |
-| F1-02 | P0 | Jugar el flujo completo desde `Menu` y registrar lo que falla | Resultados anotados en `CHANGELOG.md` | Pendiente | |
-| BB-019 | P1 | Evitar el error de `SceneMusic` al iniciar en `GamePlay` | Play sin excepción | Pendiente | |
-| BB-012 | P2 | Corregir la desuscripción de `GestorEscena` | Cada evento carga una sola vez | Pendiente | |
-| BB-023 | P2 | Quitar eventos de animación sin función | Consola sin esos errores | Pendiente | |
+| F1-01 | P0 | Revisar `git status` y guardar un punto de partida en Git (con autorización) | Existe un commit base | Pendiente | Usuario |
+| F1-02 | P0 | Jugar el flujo completo desde `Menu` y registrar lo que falla | Resultados anotados en `CHANGELOG.md` | En curso | Claude (parcial) |
+| BB-019 | P1 | Evitar el error de `SceneMusic` al iniciar en `GamePlay` | Play sin excepción | En revisión | Claude |
+| BB-012 | P2 | Corregir la desuscripción de `GestorEscena` | Cada evento carga una sola vez | En revisión | Claude |
+| BB-023 | P2 | Quitar eventos de animación sin función | Consola sin esos errores | En revisión | Claude |
+
+> **Notas de la Fase 1 (2026-12-12, Claude)**
+> - **F1-01 sin hacer:** `git status` y el commit base los debe lanzar o autorizar el usuario (`AGENTS.md`: sin commit si no se pide). Los 4 archivos cambiados en esta fase están **sin confirmar** en Git.
+> - **F1-02 parcial:** solo hay un recorrido automatizado `Menu → Looby → GamePlay → Win P1 → Looby` (eventos, no teclas ni clics). Falta una partida real con jugadores; el detalle está en `CHANGELOG.md`.
+> - **BB-023:** se vaciaron los 3 eventos sin función de `mono2 WIN.anim` y `win player 1.anim`. Los «errores `Player1`» del diagnóstico no se pudieron localizar ni confirmar.
+> - Las tareas pasan a `Hecho` cuando el usuario las acepte tras probarlas.
 
 ## Fase 2 — Bugs críticos
 | ID | P | Tarea | Listo cuando | Estado | Responsable |

@@ -15,7 +15,7 @@ public class GestorEscena : MonoBehaviour
     private void OnDisable()
     {
         SceneEvents.OnJugar -= CargarJuego;
-        SceneEvents.OnLobby -= CargarJuego;
+        SceneEvents.OnLobby -= CargarLobby;
         SceneEvents.OnVolverMenu -= CargarMenu;
         SceneEvents.OnPlayer1Win -= CargarEscenaP1;
         SceneEvents.OnPlayer2Win -= CargarEscenaP2;
