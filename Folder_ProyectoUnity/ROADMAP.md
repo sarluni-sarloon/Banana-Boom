@@ -21,8 +21,15 @@ Estado: `Pendiente`, `En curso`, `En revisión`, `Hecho`. Antes de empezar, anot
 ## Fase 2 — Bugs críticos
 | ID | P | Tarea | Listo cuando | Estado | Responsable |
 |---|---|---|---|---|---|
-| BB-001 | P0 | Reiniciar el estado de partida | 3 partidas seguidas terminan bien | Pendiente | |
-| BB-002 | P0 | Corregir la detección de suelo (capas o máscara) | El salto se recupera en todas las islas | Pendiente | |
+| BB-001 | P0 | Reiniciar el estado de partida | 3 partidas seguidas terminan bien | En revisión | Claude |
+| BB-002 | P0 | Corregir la detección de suelo (capas o máscara) | El salto se recupera en todas las islas | En revisión | Claude |
+
+> **Notas de la Fase 2 (2026-12-12, Claude)**
+> - **BB-001:** `GameManager` reinicia `gameEnded` en cada carga de escena. Con el código anterior las partidas 2 y 3 no terminaban; tras el cambio, las partidas 1 y 2 terminaron bien en Play Mode. **La partida 3 no se llegó a observar** (el Editor sin foco dejó de avanzar frames). Falta una prueba real de 3 partidas seguidas.
+> - **BB-002:** corregido solo en código (`PlayerControler.GroundCheck`): si el rayo por capa no encuentra nada, cuenta como suelo la geometría estática sólida (sin `Rigidbody`, no trigger). Las 13 islas están en la capa `Default`, así que la alternativa por capas habría exigido modificar la escena `GamePlay` (requiere autorización). En modo Edición, 13 de 13 islas son suelo (antes 0 de 13).
+> - **Sin probar:** el salto real con teclado o mando (la prueba fue de estado, no de input).
+> - **Hallazgo nuevo:** los prefabs `Player 2` y `Player 3` están en la capa `Ground`, así que el rayo por capa puede contar al otro jugador como suelo. No se tocó.
+> - Pasan a `Hecho` cuando el usuario las acepte tras probarlas.
 
 ## Fase 3 — Bugs altos
 | ID | P | Tarea | Listo cuando | Estado | Responsable |

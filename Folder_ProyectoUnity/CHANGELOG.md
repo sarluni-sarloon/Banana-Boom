@@ -15,6 +15,28 @@ No hay historial anterior documentado: este registro empieza el 2026-12-12.
 - Commit o rama:
 ```
 
+## 2026-12-12 — Fase 2: bugs críticos BB-001 y BB-002
+- Autor/IA: Claude
+- Tarea (ID del ROADMAP): BB-001 y BB-002 (corregidas, en revisión)
+- Cambios:
+  - BB-001: `GameManager` persiste entre escenas y `gameEnded` quedaba en `true` tras la primera partida. Ahora el singleton se suscribe a `SceneManager.sceneLoaded` y reinicia `gameEnded = false` en cada carga de escena; se desuscribe en `OnDestroy`.
+  - BB-002: `PlayerControler.GroundCheck` solo miraba la capa `Ground` (máscara 64 en los prefabs) y las 13 islas están en `Default`. Se añadió un `else if`: si el rayo por capa no impacta nada, cuenta como suelo un impacto contra geometría estática sólida (`attachedRigidbody == null`, triggers ignorados). El camino por capa, incluidos los `Jumpers`, no cambia.
+- Archivos modificados: `Assets/Scrips/Game/GameManager.cs`, `Assets/Scrips/Player/PlayerControler.cs` (conserva BOM y CRLF). Documentos: `ROADMAP.md`, `CHANGELOG.md` y dos líneas de `AI_CONTEXT.md`. No se tocaron escenas, prefabs, `ProjectSettings` ni `Packages`.
+- Verificación:
+  - Compila sin errores; la consola quedó sin errores ni avisos.
+  - **Línea base con el código anterior** (Play Mode desde `Menu`, arnés de 3 partidas que mata a un jugador con `TakeDamage(1000)` y vuelve por `Looby`): partida 1 termina (`Win P2`); partidas 2 y 3 **fallan**, con `gameEnded=True` al empezar y sin pantalla de victoria. Los dos jugadores aparecen con `grounded=False`.
+  - **Con la corrección** (mismo arnés): partida 1 `Win P2` y partida 2 `Win P1`, ambas con `gameEnded=False` al empezar; los dos jugadores con `grounded=True` (misma altura que en la línea base).
+  - BB-002 en modo Edición, jugador simulado sobre cada isla (pivote 0,2 m sobre la superficie, rayo de 1 m como en los prefabs): **13 de 13 islas** detectadas como suelo con la regla nueva; **0 de 13** con la antigua.
+- Pendiente o riesgos:
+  - **La partida 3 no se observó.** En una ejecución Play Mode terminó por su cuenta tras la partida 2 y se vació la consola; en otra, el Editor sin foco no avanzó de frame 2. El criterio «3 partidas seguidas» queda sin confirmar; el mecanismo es el mismo que en la partida 2.
+  - Las pruebas fueron de estado, no de input real: el salto con teclado o mando y los saltos en cada isla no se probaron en juego.
+  - Cambia el criterio de «suelo»: ahora cuenta cualquier collider estático sólido a menos de `distance` (1 m en los prefabs), no solo `Ground`. Sin probar: con 1 m de rayo podría rearmarse el doble salto en el primer metro tras saltar; ya ocurría sobre superficies `Ground`.
+  - Alternativa por capas (mover las 13 islas a `Ground`) no aplicada: modifica la escena `GamePlay` y exige autorización.
+  - Hallazgo nuevo, sin tocar: los prefabs `Player 2` y `Player 3` están en la capa `Ground`; el rayo por capa puede contar al otro jugador como suelo.
+  - El ganador mostrado (`Win P1` / `Win P2`) depende de la asignación de ID de BB-006 (Fase 3); no se tocó.
+  - Los cambios de la Fase 1 y 2 siguen sin commit; lo harás tú.
+- Commit o rama: ninguno (no se hicieron operaciones de Git).
+
 ## 2026-12-12 — Fase 1: recuperación de estabilidad (parcial)
 - Autor/IA: Claude
 - Tarea (ID del ROADMAP): BB-012, BB-019 y BB-023 (corregidas, en revisión); F1-02 (parcial); F1-01 (no ejecutada)

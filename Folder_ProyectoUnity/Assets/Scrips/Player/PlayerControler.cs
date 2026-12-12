@@ -121,6 +121,13 @@ public class PlayerControler : MonoBehaviour, IthrowAble
                 isGrounded = true;
             }
         }
+        //las islas estan en la capa Default y la mascara solo mira Ground: si no hubo suelo por capa,
+        //se acepta geometria estatica solida (sin Rigidbody y que no sea trigger)
+        else if (Physics.Raycast(transform.position, Vector3.down, out hit, distance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+                 && hit.collider.attachedRigidbody == null)
+        {
+            isGrounded = true;
+        }
 
         rb.mass = isGrounded ? normalMass : airMass;
 

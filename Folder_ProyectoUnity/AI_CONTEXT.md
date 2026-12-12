@@ -65,8 +65,8 @@ El proyecto compila y tiene el flujo completo montado. **No está estable ni pro
 ## 8. Problemas conocidos
 31 hallazgos: 2 críticos, 7 altos, 13 medios, 9 bajos.
 
-- 🔴 BB-001: desde la segunda partida no se detecta la victoria.
-- 🔴 BB-002: el suelo de los spawns no cuenta como `Ground`.
+- 🔴 BB-001: desde la segunda partida no se detecta la victoria. *(Corregido en `GameManager`; en revisión, falta probar 3 partidas seguidas.)*
+- 🔴 BB-002: el suelo de los spawns no cuenta como `Ground`. *(Corregido en código en `PlayerControler.GroundCheck`; en revisión, falta probar el salto con input real.)*
 - 🟠 BB-003: Build Settings desactualizado.
 - 🟠 BB-004: audio de una hora cargado en memoria.
 - 🟠 BB-005: la primera arma no hace nada.

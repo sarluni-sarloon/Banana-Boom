@@ -12,11 +12,24 @@ public class GameManager : MonoBehaviour
         {
             Instance = this;
             DontDestroyOnLoad(gameObject);
+            SceneManager.sceneLoaded += OnSceneLoaded;
         }
         else
         {
             Destroy(gameObject);
         }
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+    }
+
+    // Este objeto persiste entre escenas: se reinicia el estado en cada carga para que cada partida pueda terminar
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        gameEnded = false;
     }
 
     public void PlayerDied(int playerID)
