@@ -35,6 +35,8 @@ public class Punch : Weapon
     private float Damage => weaponData != null ? weaponData.Damage : defaultDamage;
     private float Cooldown => weaponData != null ? weaponData.FireRate : defaultCooldown;
     private float PunchForce => weaponData != null ? weaponData.PunchForce : defaultPunchForce;
+    private AudioClip FireClip => weaponData != null ? weaponData.FireClip : null;
+    private AudioClip ImpactClip => weaponData != null ? weaponData.ImpactClip : null;
 
     public override void Fire()
     {
@@ -47,6 +49,10 @@ public class Punch : Weapon
         StartCoroutine(FireCooldown(Cooldown));
 
         PlayPunchAnimation();
+
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlaySFX(FireClip);
+
         HitTargets();
     }
 
@@ -104,6 +110,9 @@ public class Punch : Weapon
     private void ApplyHit(PlayerControler target, Vector3 forward)
     {
         Debug.Log("PUNCH a: " + target.name);
+
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlaySFX(ImpactClip);
 
         //empuje primero: si el golpe mata, TakeDamage destruye al jugador
         target.Throw();

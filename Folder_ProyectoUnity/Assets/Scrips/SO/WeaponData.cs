@@ -22,6 +22,10 @@ public class WeaponData : ScriptableObject
     [SerializeField] private float explosionRadius = 3f;
     [SerializeField] private float stunDuration = 4f;
 
+    [Header("Audio (vacios hasta tener los clips)")]
+    [SerializeField] private AudioClip fireClip;
+    [SerializeField] private AudioClip impactClip;
+
     //GETTERS pe
     public string WeaponName => weaponName;
     public Sprite WeaponIcon => weaponIcon;
@@ -34,4 +38,6 @@ public class WeaponData : ScriptableObject
     public float PunchForce => punchForce;
     public float ExplosionRadius => explosionRadius;
     public float StunDuration => stunDuration;
+    public AudioClip FireClip => fireClip;
+    public AudioClip ImpactClip => impactClip;
 }

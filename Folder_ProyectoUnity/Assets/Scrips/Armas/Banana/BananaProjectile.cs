@@ -6,6 +6,7 @@ public class BananaProjectile : MonoBehaviour
     public float speed = 20f;
 
     [HideInInspector] public Transform owner;
+    [HideInInspector] public AudioClip impactClip;
 
     private Rigidbody rb;
 
@@ -33,6 +34,9 @@ public class BananaProjectile : MonoBehaviour
         {
             Debug.Log("HIT a: " + pc.name);
             pc.TakeDamage(damage);
+
+            if (AudioManager.Instance != null)
+                AudioManager.Instance.PlaySFX(impactClip);
         }
 
         Destroy(gameObject);

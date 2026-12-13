@@ -10,8 +10,8 @@ public class DeathZone : MonoBehaviour
     [SerializeField] private float damagePerSecond = 2.5f;
 
     //cada cuanto se aplica el dano acumulado (0 = en cada frame). El dano es proporcional al tiempo
-    //transcurrido, asi que el ritmo no depende de este valor. Se aplica en pasos cortos porque cada
-    //TakeDamage instancia el hitEffect del jugador.
+    //transcurrido, asi que el ritmo no depende de este valor. Se aplica en pasos cortos para que la
+    //barra de vida baje con suavidad; el dano continuo no instancia el hitEffect (TakeDamage con false).
     [SerializeField] private float damageInterval = 0.1f;
 
     //un jugador puede tener varios colliders: se cuenta cuantos estan dentro para aplicar un solo dano
@@ -69,12 +69,12 @@ public class DeathZone : MonoBehaviour
     {
         float elapsed = 0f;
 
-        while (player != null)
+        while (player != null && !player.IsDead)
         {
             yield return null;
 
             //el jugador pudo morir o destruirse mientras esperaba
-            if (player == null)
+            if (player == null || player.IsDead)
                 break;
 
             elapsed += Time.deltaTime;
@@ -82,7 +82,7 @@ public class DeathZone : MonoBehaviour
             if (elapsed < damageInterval)
                 continue;
 
-            player.TakeDamage(damagePerSecond * elapsed);
+            player.TakeDamage(damagePerSecond * elapsed, false);
             elapsed = 0f;
         }
 

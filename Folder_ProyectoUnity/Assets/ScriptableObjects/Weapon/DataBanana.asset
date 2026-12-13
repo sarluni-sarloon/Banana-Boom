@@ -23,3 +23,5 @@ MonoBehaviour:
   punchForce: 15
   explosionRadius: 3
   stunDuration: 4
+  fireClip: {fileID: 8300000, guid: c7fedcf113135a542bc5af92584b6d6e, type: 3}
+  impactClip: {fileID: 8300000, guid: 4ec7ec188f4af494ea254ec1a7610ddd, type: 3}

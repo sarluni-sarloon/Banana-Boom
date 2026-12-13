@@ -16,7 +16,7 @@ Duelo local de 2 jugadores en pantalla dividida, 3D en tercera persona, sobre is
 | Vida | 50 puntos, con barra de vida |
 | BananaGun | 10 balas, daño 5, 0.5 s entre disparos, 2 s de recarga |
 | Cambio de arma | Lista circular: `Punch` (arma inicial de ambos jugadores) y `BananaGun` |
-| Punch | Golpe cuerpo a cuerpo: alcance 2 m, arco de ±80°, 5 de daño, 0,5 s entre golpes y empuje de 15 (valores por defecto del código; `DataPunch` sin asignar en los prefabs) |
+| Punch | Golpe cuerpo a cuerpo: alcance 2 m, arco de ±80°, 5 de daño, 0,5 s entre golpes y empuje de 15 (daño, cadencia y empuje salen de `DataPunch`, asignado en `Player 2` y `Player 3`) |
 | Gorila | Patrulla 5 puntos, detecta a 10 m, empuja al chocar |
 | Zonas de daño | `DeathZone` con daño por tiempo |
 
@@ -28,7 +28,7 @@ Esto describe lo implementado, no lo probado. Ver problemas en la sección 8.
 - **Jugadores:** `PlayerInitialScript` instancia los prefabs, asigna los IDs (1 y 2) y reparte los dispositivos (`AsignarDispositivos`); `PlayerControler` (movimiento y vida), `CameraController`, `PlayerID`, `Healthbar`.
 - **Armas:** `Weapon` (base), `WeaponManager`, `CircularList`, `WeaponData`, `Punch`, `BananaGun`, `BananaProjectile`.
 - **IA:** `GorillaAI`, `QueuePersecution`, NavMesh.
-- **Audio:** `AudioManager` (persistente), `SceneMusic`, `SliderAudioController`, `AudioData`, `AudioMixer`.
+- **Audio:** `AudioManager` (persistente; tiene las fuentes `Music`, `Ambient` y `Sfx`; para un efecto se llama a `PlaySFX(AudioClip)`), `SceneMusic`, `SliderAudioController`, `AudioData`, `AudioMixer`. Clips de efectos (`Assets/Clips/SFX/`, 5 WAV): `WeaponData.FireClip` / `ImpactClip` (armas; asignados en `DataBanana` y `DataPunch`, que solo usan `Player 2` y `Player 3`) y `jumpClip` en `PlayerControler` (salto; asignado en esos dos prefabs). `DataCoco` y `DataPapaya` no tienen clips.
 
 ## 4. Estructura
 ```
@@ -74,6 +74,7 @@ El proyecto compila y tiene el flujo completo montado. **No está estable ni pro
 - 🟠 BB-006: ID de jugador mal leído. *(Corregido junto con la condición de ganador; en revisión. Probado en Play Mode con 3 partidas automatizadas; falta una partida real.)*
 - 🟠 BB-007: zonas de muerte defectuosas. *(Corregido: `DeathZone` aplica daño continuo y gradual (2,5 por segundo) y no mata al instante, `fondo` es un trigger con grosor fuera de la capa `Ground` e `IslaGE` ya no lleva `DeathZone`; en revisión, falta probar la caída en Play Mode.)*
 - 🟠 BB-008: paquete con ruta local.
+- 🟡 BB-011: no hay efectos de sonido. *(Parcial, en curso: disparo, impactos y salto están conectados en código y `DataPunch` asignado; los 5 clips ya están asignados y **falta la prueba a oído**.)*
 - 🟠 BB-014: un jugador puede quedar sin controles. *(Corregido en `PlayerInitialScript.AsignarDispositivos`; en revisión. Verificada la asignación con 2 mandos; falta probar el movimiento con input real y las ramas de 1 mando y de teclado y ratón.)*
 
 ## 9. Para incorporarte
@@ -84,9 +85,10 @@ El proyecto compila y tiene el flujo completo montado. **No está estable ni pro
 **Trampas conocidas**
 - Convención de IDs (BB-006): `PlayerInitialScript` asigna `PlayerID` 1 y 2 después de `Instantiate`; `PlayerControler` lo lee al usarlo y `GameManager.PlayerDied` recibe el ID del jugador que murió (gana el otro). Si cambias una de estas partes, revisa las otras o el ganador se invierte.
 - Para probar audio y flujo, empieza en `Menu`. Iniciar en `GamePlay` ya no lanza excepción (BB-019, en revisión), pero esa escena no tendrá música porque falta `AudioManager`.
+- Audio (BB-011): la fuente `Sfx` no tiene clip ni `PlayOnAwake`. Para un efecto usa `AudioManager.Instance.PlaySFX(clip)`, que ignora fuente o clip nulos; `PlaySFX()` sin parámetros reproduce `sfxSource.clip` (nulo) y no debe usarse. Al volver a `Looby` nace un segundo `AudioManager` que se destruye en su `Awake`; sus fuentes `Music` y `Ambient` tienen `PlayOnAwake` y podrían sonar un instante (sin confirmar a oído).
 - Las clases no siempre coinciden con el nombre del archivo (`PlayerJoinScript.cs` contiene `PlayerInitialScript`).
 - Cinco scripts no están en UTF-8: cuida la codificación al editarlos.
 - Para probar en Play Mode con el Editor sin foco: con `runInBackground=False` el juego no avanza frames. Pausa y avanza con `EditorApplication.Step()` (un frame por llamada). La entrada simulada de mandos no llegó a las acciones en esas condiciones; el movimiento con input real se prueba a mano.
 - Los dispositivos conectados cambian el resultado de BB-014: con 2 mandos cada jugador usa uno; con 1 mando J1 usa teclado y ratón; sin mandos solo juega J1.
-- Arma inicial: `WeaponManager.Start` equipa el primer `Weapon` que encuentra bajo `ShootPoint`, sin más lógica. En `Player 2` y `Player 3` ese primer arma es `Punch`; si cambias el orden de esos hijos o añades armas antes, cambias el arma con la que empieza cada jugador. `Punch` usa valores por defecto del código mientras no se le asigne `DataPunch` (modificar prefabs requiere autorización).
+- Arma inicial: `WeaponManager.Start` equipa el primer `Weapon` que encuentra bajo `ShootPoint`, sin más lógica. En `Player 2` y `Player 3` ese primer arma es `Punch`; si cambias el orden de esos hijos o añades armas antes, cambias el arma con la que empieza cada jugador. `Punch` toma daño, cadencia y empuje de `DataPunch`: editar ese asset cambia el golpe (los valores `default*` del componente solo se usan si se quita la referencia).
 - Con solo teclado y ratón J2 no tiene dispositivo (BB-014): para probar a J2 con el botón hace falta un mando, o llamar a `Weapon.Fire()` desde una prueba.

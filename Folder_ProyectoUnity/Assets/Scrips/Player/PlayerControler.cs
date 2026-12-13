@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Events;
@@ -15,6 +15,8 @@ public class PlayerControler : MonoBehaviour, IthrowAble
     [SerializeField] private GameObject _deathEffect, hitEffect;
     private float _currentHealth;
     [SerializeField] private Healthbar _healthbar;
+    //destello rojo del HUD de este jugador (cada prefab tiene el suyo, dentro de su propio UICanvas)
+    [SerializeField] private UIHitEffect _hitFlash;
 
     [Header("Movement Player")]
     [SerializeField] private float speed = 5f;
@@ -25,6 +27,8 @@ public class PlayerControler : MonoBehaviour, IthrowAble
     [Header("Jump Player")]
     [SerializeField] private float jumpForce = 7f;
     [SerializeField] private int maxJump = 2;
+    //vacio hasta tener el clip
+    [SerializeField] private AudioClip jumpClip;
     private int jumpCount;
     private Rigidbody rb;
     private bool canJump;
@@ -49,6 +53,10 @@ public class PlayerControler : MonoBehaviour, IthrowAble
     [Header("Unity Event")]
     public UnityEvent OnDieEvent;
 
+    //un jugador muerto no se destruye de golpe: queda inmovil e invisible mientras se ve su efecto de muerte (ver Die)
+    private bool _isDead;
+    public bool IsDead => _isDead;
+
     //se lee al usarlo: PlayerInitialScript asigna el ID despues de Instantiate, cuando Awake ya paso
     private int playerID => GetComponent<PlayerID>().playerID;
 
@@ -67,6 +75,8 @@ public class PlayerControler : MonoBehaviour, IthrowAble
 
     private void FixedUpdate()
     {
+        if (_isDead) return;
+
         GroundCheck();
 
         if (!isKnockback)
@@ -146,6 +156,9 @@ public class PlayerControler : MonoBehaviour, IthrowAble
                 rb.linearVelocity = new Vector3(rb.linearVelocity.x, 0, rb.linearVelocity.z);
                 rb.AddForce(Vector3.up * jumpForce, ForceMode.VelocityChange);
                 jumpCount++;
+
+                if (AudioManager.Instance != null)
+                    AudioManager.Instance.PlaySFX(jumpClip);
             }
 
             canJump = false;
@@ -184,15 +197,24 @@ public class PlayerControler : MonoBehaviour, IthrowAble
     }
 
     // ---------------------- VIDA ----------------------
-    public void TakeDamage(float damage)
+    //showHitEffect = false para el dano continuo (DeathZone): un efecto por cada tick saldria unas 10 veces por segundo
+//showHitEffect = false para el dano continuo (DeathZone): ni el efecto en el mundo ni el destello del HUD
+    //se repetirian cada 0,1 s. Con true (golpes y proyectiles) salen ambos: el efecto y el destello de este jugador
+    public void TakeDamage(float damage, bool showHitEffect = true)
     {
-        if (damage <= 0) return;
+        if (_isDead || damage <= 0) return;
 
         _currentHealth -= damage;
         _currentHealth = Mathf.Clamp(_currentHealth, 0f, _maxHealth);
 
-        if (hitEffect != null)
-            Instantiate(hitEffect, transform.position, Quaternion.identity);
+        if (showHitEffect)
+        {
+            if (hitEffect != null)
+                Instantiate(hitEffect, transform.position, Quaternion.identity);
+
+            if (_hitFlash != null)
+                _hitFlash.ShowDamage();
+        }
 
         _healthbar?.UpdateHealthbar(_maxHealth, _currentHealth);
 
@@ -204,18 +226,65 @@ public class PlayerControler : MonoBehaviour, IthrowAble
     {
         Debug.Log("GM instance -> " + GameManager.Instance);
 
+        _isDead = true;
+
         if (_deathEffect != null)
             Instantiate(_deathEffect, transform.position, Quaternion.identity);
 
-        //desactivar camara del jugador antes de morir
-        Camera cam = GetComponentInChildren<Camera>();
-        if (cam != null)
-            cam.gameObject.SetActive(false);
+        //el jugador no se destruye ni pierde su camara de inmediato: queda inmovil, invisible y sin controles para que
+        //su mitad de pantalla muestre el efecto de muerte. GameManager retira despues su camara (RemoveCamera)
+        Freeze();
 
         OnDieEvent?.Invoke();
 
-        GameManager.Instance.PlayerDied(playerID);
-        Destroy(gameObject);
+        if (GameManager.Instance != null)
+            GameManager.Instance.PlayerDied(playerID);
+        else
+            Destroy(gameObject);
+    }
+
+    private void Freeze()
+    {
+        PlayerInput input = GetComponent<PlayerInput>();
+        if (input != null)
+            input.DeactivateInput();
+
+        //la camara se queda fija donde murio el jugador
+        CameraController look = GetComponentInChildren<CameraController>();
+        if (look != null)
+            look.enabled = false;
+
+        rb.linearVelocity = Vector3.zero;
+        rb.angularVelocity = Vector3.zero;
+        rb.isKinematic = true;
+
+        foreach (Collider col in GetComponentsInChildren<Collider>())
+            col.enabled = false;
+        foreach (Renderer r in GetComponentsInChildren<Renderer>())
+            r.enabled = false;
+        foreach (Canvas c in GetComponentsInChildren<Canvas>())
+            c.enabled = false;
+    }
+
+    //GameManager: retira la camara del jugador caido (con ella desaparece su AudioListener)
+    public void RemoveCamera()
+    {
+        Camera cam = GetComponentInChildren<Camera>(true);
+        if (cam != null)
+            cam.gameObject.SetActive(false);
+    }
+
+    //GameManager: el superviviente ocupa toda la pantalla y pasa a ser el unico AudioListener activo
+    public void TakeFullScreen()
+    {
+        Camera cam = GetComponentInChildren<Camera>();
+        if (cam == null) return;
+
+        cam.rect = new Rect(0f, 0f, 1f, 1f);
+
+        AudioListener listener = cam.GetComponent<AudioListener>();
+        if (listener != null)
+            listener.enabled = true;
     }
 
     // ---------------------- KNOCKBACK ----------------------

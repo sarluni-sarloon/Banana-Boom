@@ -34,11 +34,15 @@ public class BananaGun : Weapon
         //instanciar la bala
         GameObject projectileObj = Instantiate(weaponData.ProjectilePrefab, firePoint.position, firePoint.rotation);
 
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlaySFX(weaponData.FireClip);
+
         BananaProjectile projectile = projectileObj.GetComponent<BananaProjectile>();
 
         //asigna damage, velocidad y dueño
         projectile.damage = weaponData.Damage;
         projectile.speed = weaponData.ShootForce;
+        projectile.impactClip = weaponData.ImpactClip;
         projectile.owner = transform.root;
 
         // ignora la colision entre la bala y el player

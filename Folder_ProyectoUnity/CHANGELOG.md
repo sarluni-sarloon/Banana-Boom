@@ -15,6 +15,141 @@ No hay historial anterior documentado: este registro empieza el 2026-12-12.
 - Commit o rama:
 ```
 
+## 2026-12-13 — BB-018: HUD por cámara y destello de daño independiente por jugador
+- Autor/IA: Claude (continuación del trabajo de otra cuenta, que se interrumpió mientras preparaba las pruebas de resolución)
+- Tarea (ID del ROADMAP): BB-018 (pasa a `Hecho`, aceptado por el usuario); cubre también el paso B de BB-017 (destello de pantalla)
+- Cambios:
+  - **Ya estaba en el proyecto, sin documentar** (sesión anterior; marcas de tiempo del 2026-12-13, hora local: `PlayerControler.cs` 13:35, `UIHitEffect.cs` 13:36, `Player 2.prefab` y `Player 3.prefab` 13:36; no se pudo ejecutar `git` desde el Editor). Esta sesión no modificó scripts, prefabs ni escenas: los revisó, los probó y documentó.
+  - `UIHitEffect.cs`: `ShowDamage()` funde la `Image` `damagePanel` hasta alpha 0,4 (0,1 s) y la devuelve a 0 (0,3 s) con DOTween; un golpe seguido de otro reinicia el destello y `OnDisable` lo mata y deja alpha 0.
+  - `PlayerControler.cs`: campo `_hitFlash` (`UIHitEffect`); `TakeDamage(float damage, bool showHitEffect = true)` llama a `_hitFlash.ShowDamage()` junto con el `hitEffect` solo si `showHitEffect` es `true`. `DeathZone` ya pasaba `false` (BB-017, paso A), así que el agua no genera destello.
+  - `Player 2.prefab` y `Player 3.prefab` (los que usa `GamePlay`): `UICanvas` pasa de `Screen Space - Overlay` con `ConstantPixelSize` (según el diagnóstico) a `Screen Space - Camera` con `worldCamera` = la cámara de su propio jugador y `ScaleWithScreenSize` (referencia 960×1080, ajuste por altura); nuevo hijo `DamageFlash` (`Image` rojo RGBA 1, 0,1, 0,1, 0; anclada a toda la mitad; sin `Raycast Target`) con `UIHitEffect`, enlazado en `_hitFlash`; `Panel`, `WeaponUIManager` y la imagen de arma anclados a la esquina inferior (J1 izquierda, J2 derecha).
+  - Decisiones respetadas: la barra de vida `World Space` sobre la cabeza no se tocó y no se añadió ninguna barra de vida en pantalla; no se modificaron controles ni cámaras.
+- Archivos modificados en esta sesión: solo `ROADMAP.md` y `CHANGELOG.md`. Los archivos de código y prefabs de la lista anterior ya venían modificados (sin commit).
+- Verificación (compilado y probado en Play Mode; no es una partida jugada):
+  - Compila: consola sin errores de compilación (no se forzó una recompilación porque no había cambios pendientes). `GamePlay` quedó sin guardar cambios (`isDirty = False`).
+  - `GamePlay` en Play Mode con ambos jugadores (ID 1 = `Player 2(Clone)`, ID 2 = `Player 3(Clone)`), solo teclado y ratón, con los tweens avanzados a mano (`Goto` a 0,1 s y 0,4 s) porque el Editor sin foco no avanza frames de forma fiable: golpe a J1 → alpha máximo J1 0,40 y J2 0,00; golpe a J2 → J1 0,00 y J2 0,40; ambos vuelven a 0 a los 0,4 s.
+  - Agua: 10 ticks de `TakeDamage(0,25, false)` a cada jugador no crean ningún tween ni cambian el alpha. Dos golpes seguidos a J1 dejan un solo tween vivo.
+  - Cada `UICanvas` apunta a la cámara de su propio jugador (J1 con `rect` 0–0,5 y J2 con 0,5–1; escala del canvas 0,667 a 1280×720).
+  - Resolución (ventana Game; en cada jugador, el `DamageFlash` cubre exactamente su mitad y `Panel`, `WeaponUIManager` y la imagen de arma quedan dentro de ella): 1280×720 (escala 0,667, lógico 960×1080), 1920×1080 (1,000, 960×1080), 1366×768 (0,711, 960×1080), 1920×1200 16:10 (1,111, 864×1080), 1024×768 4:3 (0,711, 720×1080) y 2560×1080 21:9 (1,000, 1280×1080). La escala coincidió con alto de pantalla / 1080 en todas.
+  - Una primera medición en tiempo real salió con valores cruzados (J2 con 0,40 tras golpear a J1): el Editor estaba en pausa y quedaban destellos pendientes de una prueba anterior. Se descartó y se repitió con el método de arriba, sin cruces.
+  - **Prueba manual del usuario (2026-12-13):** indicó que BB-018 fue probado con resultados satisfactorios (sin detallar dispositivos ni qué casos probó).
+- Pendiente o riesgos:
+  - Sin probar por Claude: el destello con input real (puño y banana) y una partida jugada por dos personas; el superviviente a pantalla completa (no se midió con la cámara a 1×1 para no tocar las cámaras); una pantalla vertical.
+  - `Coco`, `Papaya` y el gorila no llaman a `TakeDamage` y no destellan (ligado a F4-01). El aspecto del destello (alpha 0,4, 0,4 s en total) es un valor de diseño sin ajustar.
+  - Restos sin retirar, que requieren autorización: la instancia de `UIHitEffect` en `GamageUI` de `GamePlay` (con `damagePanel` sin asignar, no hace nada) y los dos `Canvas` raíz vacíos. `Player 1` y `Player1 1` no tienen HUD por cámara ni destello, pero ninguna escena los usa.
+  - BB-017 sigue en curso: falta confirmar el efecto de golpe (paso A) y el paso C (cambio de arma).
+  - Efectos en el Editor: se creó y eliminó un tamaño temporal de la ventana Game (1920×1200); los tamaños `BB018_…` de la sesión anterior siguen en esa lista (ajustes del Editor). Play Mode quedó en pausa.
+  - `AI_CONTEXT.md` no se actualizó (el alcance pedido fueron `ROADMAP.md` y `CHANGELOG.md`).
+- Commit o rama: sin commit ni push.
+
+## 2026-12-13 — BB-017 (parte de muerte) y BB-018 (`AudioListener`): cámaras, efecto de muerte y transición de victoria
+- Autor/IA: Claude (continuación del trabajo de otra cuenta, que se interrumpió a mitad de la prueba de la muerte del jugador 2)
+- Tarea (ID del ROADMAP): BB-017 (en curso; la parte de muerte queda hecha) y BB-018 (en curso; solo la parte del `AudioListener`)
+- Cambios:
+  - **Ya estaba en el proyecto, sin documentar** (sesión anterior; marcas de tiempo del 2026-12-13 entre las 13:03 y las 13:05; esta sesión solo lo revisó): `PlayerControler.cs` (`_isDead`/`IsDead`, `Die`, `Freeze`, `RemoveCamera`, `TakeFullScreen`: el jugador muerto queda inmóvil, invisible y sin controles y conserva su cámara hasta que `GameManager` la retira); `GameManager.cs` (`deathEffectTime` = 1,6 s, `fullScreenTime` = 1 s, corrutina `EndMatch`, reinicio de `gameEnded` en cada `sceneLoaded`, `DontDestroyOnLoad`); `PlayerJoinScript.cs` (la clase `PlayerInitialScript` desactiva el `AudioListener` del jugador 2).
+  - `GameManager.cs`: `EndMatch` ahora recorre a los jugadores en dos pasadas: primero `RemoveCamera` en los muertos y después `TakeFullScreen` en los vivos. Antes dependía del orden de `FindObjectsByType` y, según el orden, podía haber dos `AudioListener` activos durante un instante.
+  - `DeathZone.cs`: el bucle `DamageOverTime` termina cuando `player.IsDead` (antes seguía ejecutándose cada frame para un jugador muerto hasta cambiar de escena; `TakeDamage` ya lo ignoraba, así que no cambia el comportamiento visible).
+- Archivos modificados: `Assets/Scrips/Game/GameManager.cs` (solo el método `EndMatch`), `Assets/Scrips/Game/DeathZone.cs` (2 condiciones), `ROADMAP.md` y `CHANGELOG.md`. No se tocaron controles, HUD, prefabs, escenas ni ajustes del proyecto. Se cargaron `GamePlay` y `Menu` en el Editor sin guardar ninguna (el Editor quedó en `Menu`).
+- Verificación (revisado, compilado y probado en Play Mode; no es una partida jugada):
+  - Compila sin errores ni avisos. No se pudo ejecutar `git` desde el Editor (el repositorio está en la carpeta superior del proyecto), así que el alcance de los cambios previos se dedujo por marcas de tiempo y lectura del código.
+  - Play Mode, 3 partidas seguidas cargando `GamePlay` directamente, con la muerte provocada con `TakeDamage(9999)`: (1) muere J2: efecto con las dos cámaras en media pantalla y `Win P1`; (2) muere J1: a los 0,5 s y 1,4 s la cámara del caído sigue activa en 0,5×1,0; a los 1,9 s la cámara del caído está desactivada, J2 está en 1,0×1,0 con su `AudioListener` activo, y a los 3,2 s se carga `Win P2`; (3) muere J2: lo mismo con J1 a pantalla completa. En todos los instantes medidos había exactamente 1 `AudioListener` activo. Al inicio de cada partida: J1 en 0,5×1,0 con su `AudioListener`, J2 en 0,5×1,0 sin él, y un solo `GameManager`.
+  - Consola sin errores. Avisos ya conocidos y sin relación: `SceneMusic: no hay AudioManager` (la partida no se inició desde `Looby`), `Cannot find matching control scheme for Player 3(Clone)` y `El jugador 2 no tiene controles` (solo teclado y ratón; BB-014).
+  - **Pruebas manuales del usuario (2026-12-13):** confirmó que las correcciones de cámaras, efectos de muerte y transición de victoria funcionan correctamente para ambos jugadores. No indicó con qué dispositivos ni si probó el efecto de golpe.
+- Pendiente o riesgos:
+  - BB-017 sigue en curso: falta confirmar el efecto de golpe (`hitEffect`, paso A), el paso B (destello con `UIHitEffect`) y el paso C (cambio de arma).
+  - BB-018 sigue en curso: falta el HUD por cámara. Diagnóstico y propuesta en `ROADMAP.md` (Notas de la Fase 5); no se implementó nada.
+  - Sin probar: el ciclo `Win → Menu → Looby → GamePlay`; muerte simultánea de ambos jugadores (nadie queda a pantalla completa y la pantalla se queda en negro hasta la escena de victoria); el efecto de muerte completo puede durar hasta ~2,5 s y se corta a los 1,6 s.
+  - `AI_CONTEXT.md` no se actualizó (el alcance pedido fueron `ROADMAP.md` y `CHANGELOG.md`).
+- Commit o rama: sin commit ni push.
+
+## 2026-12-13 — BB-017, paso A: efectos de daño y muerte en ambos jugadores
+- Autor/IA: Claude
+- Tarea (ID del ROADMAP): BB-017 (en curso; solo el paso A)
+- Cambios:
+  - `Player 2.prefab` y `Player 3.prefab`: `PlayerControler.hitEffect` = `CFXR Hit A (Red)` (antes vacío en ambos).
+  - `Player 3.prefab`: `PlayerControler._deathEffect` = `CFXR2 Skull Head Alt`, el mismo que ya tenía `Player 2` (antes vacío, el jugador 2 moría sin efecto).
+  - `PlayerControler.cs`: `TakeDamage(float damage)` pasa a `TakeDamage(float damage, bool showHitEffect = true)`; el `hitEffect` solo se instancia si `showHitEffect` es `true`. El resto (vida, barra, muerte) no cambia.
+  - `DeathZone.cs`: llama a `player.TakeDamage(damagePerSecond * elapsed, false)` y se actualizó el comentario de `damageInterval`. El daño sigue aplicándose cada 0,1 s para que la barra baje con suavidad, pero sin instanciar un efecto por cada paso (habrían sido unos 10 por segundo por jugador dentro del agua, cada uno con su luz puntual y durando 1 s).
+  - `Punch` y `BananaProjectile` no se modificaron: usan el valor por defecto y siguen mostrando el efecto en cada impacto.
+  - Los asignados son los mismos GUID que ya usaban `Player.prefab` (`hitEffect`) y `Player 2.prefab` (`_deathEffect`). En los prefabs solo cambiaron esas líneas del YAML (no se abrió ningún prefab en el Editor); el `.cs` conservó BOM y finales CRLF.
+- Archivos modificados: `Assets/Prefabs/Player/Player 2.prefab` (1 línea), `Assets/Prefabs/Player/Player 3.prefab` (2 líneas), `Assets/Scrips/Player/PlayerControler.cs` (firma de `TakeDamage`, su comentario y la condición del efecto), `Assets/Scrips/Game/DeathZone.cs` (1 llamada y 2 líneas de comentario), `ROADMAP.md` y `CHANGELOG.md`. No se tocó `GamePlay.unity` ni ninguna otra escena.
+- Verificación (revisado y compilado; **no probado en Play Mode**):
+  - Compila (`scriptCompilationFailed = False`); la firma nueva se leyó por reflexión (`showHitEffect` opcional, valor por defecto `true`).
+  - Referencias leídas con la serialización de Unity: en `Player 2` y `Player 3`, `hitEffect` y `_deathEffect` apuntan a los prefabs CFXR indicados (ambos con `CFXR_Effect.clearBehavior` = Destroy); `_healthbar`, `jumpClip` y `_maxHealth` siguen como estaban; 0 scripts perdidos en los dos prefabs.
+  - Ningún prefab, escena, asset ni animación tiene un evento serializado que llame a `TakeDamage`, así que el cambio de firma no rompe nada serializado.
+  - Consola: sin errores; solo avisos de `unity-mcp` («Port 6400 not released yet after reload») por la recarga de scripts. No se pudo ejecutar `git diff` desde el Editor: el alcance de los cambios se comprobó por las coincidencias exactas del texto reemplazado.
+- Pendiente o riesgos:
+  - **Falta verlo en Play Mode con input real:** un efecto por golpe y por banana en ambos jugadores; que dentro del agua baje la vida sin efectos repetidos; que ambos jugadores muestren el efecto de muerte; y que el efecto `Hit A` (lleva una luz puntual) no cause caídas de rendimiento con dos jugadores golpeándose. Claude no puede juzgar el aspecto visual.
+  - **Decisión de diseño:** el agua ya no muestra efecto de daño, solo la barra de vida. Si se quiere una señal en el agua, hay que añadirla aparte.
+  - **Sin hacer de BB-017:** paso B (destello de pantalla, `UIHitEffect`, ligado a BB-018) y paso C (animación de cambio de arma, `WeaponEffects`); requieren confirmar el diseño.
+  - `AI_CONTEXT.md` no se actualizó (el alcance pedido fueron `ROADMAP.md` y `CHANGELOG.md`).
+- Commit o rama: sin commit ni push.
+
+## 2026-12-12 — Clips de efectos importados y asignados (BB-011, parcial)
+- Autor/IA: Claude
+- Tarea (ID del ROADMAP): BB-011 (en curso)
+- Cambios:
+  - Carpeta nueva `Assets/Clips/SFX/` con 5 WAV aportados por el usuario con su nombre definitivo (PCM de 16 bits, 44,1 kHz): `SFX_Banana_Shoot` (1,10 s, estéreo), `SFX_Banana_Impact` (0,10 s), `SFX_Punch_Swing` (0,17 s), `SFX_Punch_Impact` (0,12 s) y `SFX_Player_Jump` (0,43 s), estos cuatro en mono. Los copió el usuario al proyecto; Unity los importó con los ajustes por defecto, que no se tocaron.
+  - `DataBanana.asset`: `fireClip` = `SFX_Banana_Shoot` e `impactClip` = `SFX_Banana_Impact`.
+  - `DataPunch.asset`: `fireClip` = `SFX_Punch_Swing` e `impactClip` = `SFX_Punch_Impact`.
+  - `Player 2.prefab` y `Player 3.prefab`: `PlayerControler.jumpClip` = `SFX_Player_Jump`.
+  - Los cuatro clips de arma van en los `WeaponData` y no en los prefabs porque ahí están sus campos; esos dos assets solo los referencian `Player 2` y `Player 3` (comprobado con las dependencias de los assets), así que el efecto queda limitado a los dos prefabs autorizados. `DataCoco` y `DataPapaya` siguen sin clips.
+  - Las claves `fireClip`, `impactClip` y `jumpClip` aún no existían en el YAML (los scripts las añadieron antes y los assets no se habían vuelto a guardar), así que se insertaron como líneas nuevas; no se reemplazó ningún valor existente. Se conservaron los finales CRLF.
+- Archivos modificados: `Assets/ScriptableObjects/Weapon/DataBanana.asset` (+2 líneas), `DataPunch.asset` (+2), `Assets/Prefabs/Player/Player 2.prefab` (+1) y `Player 3.prefab` (+1). Nuevos: `Assets/Clips/SFX/` (carpeta, 5 WAV y sus `.meta`). Documentos: `ROADMAP.md`, `CHANGELOG.md`, `AI_CONTEXT.md`.
+- Verificación (revisado; **no probado en Play Mode ni a oído**):
+  - Los 5 WAV: cabecera RIFF/WAVE y `ffprobe` correctos; el MD5 de cada copia en el proyecto coincide con el del original; sin duplicados (9 `AudioClip` en el proyecto: 4 MP3 y 5 WAV).
+  - Leído con la serialización de Unity, no con el texto: en `Player 2` y `Player 3`, `Punch` → `DataPunch` (`FireClip` = `SFX_Punch_Swing`, `ImpactClip` = `SFX_Punch_Impact`), `BananaGun` → `DataBanana` (`FireClip` = `SFX_Banana_Shoot`, `ImpactClip` = `SFX_Banana_Impact`) y `PlayerControler.jumpClip` = `SFX_Player_Jump`. Sin scripts perdidos en los dos prefabs.
+  - `git diff`: los dos `.asset` cambian solo en +2 líneas cada uno; en cada prefab solo se añadió la línea `jumpClip` (sus demás cambios sin commitear vienen de la sesión anterior). `Player 1`, `Player2` y `Player1 1` no referencian ningún clip nuevo. El resto de `git status` es el mismo que antes de empezar.
+  - Consola: sin errores. Un aviso de Unity sobre `Assets/Prefabs/Player/Player.prefab` ("parece tener conflictos de merge"): ese archivo no está modificado en git (fecha de junio) y no se tocó ni se investigó.
+- Pendiente o riesgos:
+  - **El audio NO está validado:** falta escuchar que cada clip corresponde a su sonido, probar con input real en Play Mode y comprobar el volumen del control `Sfx`. Claude no puede escuchar audio: las duraciones solo son coherentes con los nombres.
+  - La licencia de los 5 clips no se verificó (los eligió el usuario).
+  - `SFX_Banana_Shoot` es el único estéreo; no se cambió.
+- Commit o rama: sin commit ni push.
+
+## 2026-12-12 — Conexión de los efectos de sonido, sin clips todavía (BB-011, parcial)
+- Autor/IA: Claude
+- Tarea (ID del ROADMAP): BB-011 (en curso)
+- Cambios:
+  - `WeaponData.cs`: campos `fireClip` e `impactClip` y sus propiedades de lectura.
+  - `BananaGun.cs`: reproduce `FireClip` al crear el proyectil y le pasa `ImpactClip`.
+  - `BananaProjectile.cs`: campo `impactClip`, que suena solo al golpear a un jugador.
+  - `Punch.cs`: `FireClip` en `Fire()` e `ImpactClip` en `ApplyHit()`.
+  - `PlayerControler.cs`: campo `jumpClip`, que suena en `HandleJump()` solo si el salto ocurre (no en trampolines).
+  - `Player 2.prefab` y `Player 3.prefab`: `DataPunch` asignado al `weaponData` de `Punch` (1 línea en cada uno). Sus daño (5), cadencia (0,5) y empuje (15) coinciden con los valores que se usaban.
+  - Todas las llamadas usan `AudioManager.Instance.PlaySFX(clip)`, con comprobación de `Instance`; `PlaySFX` ignora clips nulos. No se crearon ni asignaron clips.
+- Archivos modificados: los 5 scripts y 2 prefabs citados, `ROADMAP.md`, `CHANGELOG.md`, `AI_CONTEXT.md`.
+- Verificación:
+  - Compila. Comparados byte a byte antes y después: en scripts y prefabs solo cambian las líneas previstas; se conservan la codificación (incluidos los 2 archivos no UTF-8 y el BOM de `PlayerControler.cs`) y los finales CRLF. Por hashes de `Assets`, `ProjectSettings` y `Packages`, ningún otro archivo cambió.
+  - En ambos prefabs: `Punch` → `DataPunch`, `BananaGun` → `DataBanana`, sin scripts perdidos, campos de audio vacíos.
+  - Play Mode, con `AudioManager` (desde `Menu`) y sin él (desde `GamePlay`), con métodos invocados desde código: puñetazo 50 → 45, disparo 10 → 9 balas, impacto de banana 5 de daño y salto `jumpCount` 1. Sin errores en consola; solo avisos ya conocidos.
+- Pendiente o riesgos:
+  - **El audio NO está validado:** con los clips vacíos no suena nada y la prueba solo demuestra que las llamadas no rompen el juego.
+  - Conseguir 5 clips con licencia adecuada, asignarlos (`DataBanana`, `DataPunch` y `jumpClip` en los dos prefabs) y probar a oído con input real, incluido el volumen del control `Sfx`.
+- Commit o rama: sin commit ni push.
+
+## 2026-12-12 — Fuente `Sfx` sin clip y `PlaySFX(AudioClip)` (BB-011, parcial)
+- Autor/IA: Claude
+- Tarea (ID del ROADMAP): BB-011 (en curso: pasos 1 y 2 hechos; **la conexión de efectos de sonido sigue pendiente**)
+- Cambios:
+  - `Assets/Scenes/Looby.unity`: en la fuente `Sfx` del `AudioManager` (grupo `Sfx`), `m_Resource` pasó de `Ambientselva` a `{fileID: 0}` y `m_PlayOnAwake` de `1` a `0`. Son las únicas 2 líneas que cambiaron (edición de texto, comparada línea a línea antes y después); las fuentes `Music` y `Ambient` no se tocaron.
+  - `Assets/Scrips/Audio/AudioManager.cs`: nueva `PlaySFX(AudioClip clip)`, que sale sin hacer nada si `sfxSource` o `clip` son nulos y si no llama a `sfxSource.PlayOneShot(clip)`. `PlaySFX()` sin parámetros se dejó como estaba (usa `sfxSource.clip`, ahora nulo).
+  - Documentación: `ROADMAP.md` (BB-011 de `Pendiente` a `En curso` y nota en la Fase 4), `AI_CONTEXT.md` (arquitectura de audio, BB-011 en problemas conocidos y una trampa nueva) y esta entrada.
+  - **No se conectó ningún efecto** a disparo, daño ni salto; `PlayerControler`, `BananaGun` y `Punch` no se modificaron.
+- Archivos modificados: `Assets/Scenes/Looby.unity`, `Assets/Scrips/Audio/AudioManager.cs`, `ROADMAP.md`, `CHANGELOG.md`, `AI_CONTEXT.md`.
+- Verificación (compila sin errores; Play Mode desde `Menu`, saltando de escena con `SceneEvents` y avanzando frames con `Step()`; Editor sin foco; sin mandos):
+  - **Fuentes en `Looby`:** `Music` = `lobby` (suena, bucle), `Ambient` = `Ambientselva` (suena, bucle), `Sfx` = sin clip y sin sonar. En total suena 1 `lobby` y 1 `Ambientselva` (antes sonaban 2 `Ambientselva`).
+  - **Cambio de escena:** en `GamePlay` la música pasa a `GamePlay(Instrumental)` y la ambientación sigue sin reiniciarse (su tiempo continúa: ~28 s en `GamePlay`, ~34 s en `Win P1`, ~41 s al volver a `Looby`); `Sfx` sigue en silencio. Al volver a `Looby` la música vuelve a `lobby` y quedan 1 `lobby` y 1 `Ambientselva` sonando.
+  - **`PlaySFX(AudioClip)`:** con `null` no lanza excepción ni suena nada; con `ClipWin` pone `Sfx.isPlaying` en verdadero sin cambiar `sfxSource.clip` (sigue nulo) y `StopSFX()` lo detiene; con `sfxSource` nulo (objeto temporal inactivo) no lanza excepción. Estas llamadas de prueba no se dejaron en el código.
+  - **Re-entrada a `Looby`:** el segundo `AudioManager` aparece (6 fuentes en total durante ese frame, 2 `AudioManager`), y al avanzar un frame se destruye: queda 1 `AudioManager`, 3 fuentes, y sigue siendo el original (mismo id de fuente). La fuente `Sfx` del duplicado ya no tiene clip.
+  - **Consola:** sin errores. Avisos: los conocidos de BB-014 (`Cannot find matching control scheme…`, `El jugador 2 no tiene controles…`) y uno de Unity sobre leer `time` de la fuente `Sfx` sin clip, causado por mi propia sonda de prueba, no por el juego.
+  - Al terminar: Play Mode detenido y `Menu` abierta sin cambios sin guardar.
+- Pendiente o riesgos:
+  - **Conectar los efectos** (disparo, daño, salto) y conseguir los clips: no hay ningún efecto de sonido en el proyecto. Requiere autorización para tocar `PlayerControler` y las armas.
+  - **Sin confirmar a oído:** el `AudioManager` duplicado de cada re-entrada a `Looby` vive un frame con `Music` y `Ambient` en `PlayOnAwake`; podría producir un chasquido o un instante de sonido. En el Editor sin foco `isPlaying` no sirvió para decidirlo (tampoco marcaba las fuentes vigentes como sonando). Se arreglaría fuera de este alcance (por ejemplo, evitando que el duplicado arranque sus fuentes); hay que escucharlo o probar una build.
+  - **`PlaySFX()` sin parámetros** queda sin uso y con clip nulo; conviene retirarla o cambiarla cuando se conecten los efectos.
+- Commit o rama: sin commit (no se pidió).
+
 ## 2026-12-12 — `lobby.mp3` en Streaming y comprobación de reproducción doble
 - Autor/IA: Claude
 - Tarea (ID del ROADMAP): BB-004 (en curso: `Streaming` hecho, recorte pendiente)

@@ -19,6 +19,13 @@ public class PlayerInitialScript : MonoBehaviour
         transPlayer?.Invoke(player2.transform);
         Debug.Log("Se mando el Segundo Player");
         player2.GetComponent<PlayerID>().playerID = 2;
+
+        //Unity solo admite un AudioListener activo: se deja el del jugador 1 y, cuando termina la partida,
+        //PlayerControler.TakeFullScreen activa el del superviviente
+        AudioListener listener2 = player2.GetComponentInChildren<AudioListener>();
+        if (listener2 != null)
+            listener2.enabled = false;
+
         AsignarDispositivos(player1.GetComponent<PlayerInput>(), player2.GetComponent<PlayerInput>());
         mainCamera.SetActive(false);
     }
