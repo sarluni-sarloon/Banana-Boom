@@ -1595,9 +1595,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: f9d42310d169f2f4299df4d76a3e53ff, type: 3}
-      insertIndex: 2
-      addedObject: {fileID: 1025082608}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: f9d42310d169f2f4299df4d76a3e53ff, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1025082604}
   m_SourcePrefab: {fileID: 100100000, guid: f9d42310d169f2f4299df4d76a3e53ff, type: 3}
@@ -7396,20 +7393,6 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -5058056707485190486, guid: f9d42310d169f2f4299df4d76a3e53ff, type: 3}
---- !u!114 &1025082608
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1025082600}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fa75a90d8dd5d2744818e766e1fe0754, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  damagePerTick: 1
-  tickInterval: 1
 --- !u!1 &1026372604
 GameObject:
   m_ObjectHideFlags: 0
@@ -10340,10 +10323,9 @@ GameObject:
   - component: {fileID: 1445219871}
   - component: {fileID: 1445219870}
   - component: {fileID: 1445219869}
-  - component: {fileID: 1445219868}
   - component: {fileID: 1445219867}
   - component: {fileID: 1445219872}
-  m_Layer: 6
+  m_Layer: 0
   m_Name: fondo
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -10369,30 +10351,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 10, y: 2.2204459e-16, z: 10}
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!64 &1445219868
-MeshCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1445219866}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 5
-  m_Convex: 0
-  m_CookingOptions: 30
-  m_Mesh: {fileID: 10209, guid: 0000000000000000e000000000000000, type: 0}
+  m_Size: {x: 10, y: 0.40611568, z: 10}
+  m_Center: {x: 0, y: -0.20305784, z: 0}
 --- !u!23 &1445219869
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -10473,8 +10433,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fa75a90d8dd5d2744818e766e1fe0754, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  damagePerTick: 5
-  tickInterval: 2
 --- !u!1001 &1448376463
 PrefabInstance:
   m_ObjectHideFlags: 0

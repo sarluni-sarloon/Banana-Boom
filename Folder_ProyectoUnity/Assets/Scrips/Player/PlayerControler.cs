@@ -49,13 +49,12 @@ public class PlayerControler : MonoBehaviour, IthrowAble
     [Header("Unity Event")]
     public UnityEvent OnDieEvent;
 
-    private int playerID;
+    //se lee al usarlo: PlayerInitialScript asigna el ID despues de Instantiate, cuando Awake ya paso
+    private int playerID => GetComponent<PlayerID>().playerID;
 
     private void Awake()
     {
         rb = GetComponent<Rigidbody>();
-        //obtener el ID desde PlayerID
-        playerID = GetComponent<PlayerID>().playerID;
     }
 
     private void Start()

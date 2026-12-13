@@ -37,9 +37,10 @@ public class GameManager : MonoBehaviour
         if (gameEnded) return;
         gameEnded = true;
 
+        //playerID es el jugador que murio: gana el otro
         if (playerID == 1)
-            SceneManager.LoadScene("Win P1");
-        else
             SceneManager.LoadScene("Win P2");
+        else
+            SceneManager.LoadScene("Win P1");
     }
 }

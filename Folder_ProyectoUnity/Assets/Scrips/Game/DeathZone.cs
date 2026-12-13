@@ -4,64 +4,88 @@ using UnityEngine;
 
 public class DeathZone : MonoBehaviour
 {
-    [Header("Damage por cada segundo dentro de la zona")]
-    [SerializeField] private float damagePerTick = 5f;
+    //dano continuo (agua): la vida baja de forma gradual mientras el jugador siga dentro.
+    //2.5 por segundo = el ritmo que tenia el agua (5 cada 2 s): un jugador de 50 de vida muere tras unos 20 s.
+    //El jugador solo muere cuando su vida llega a 0 (lo decide PlayerControler.TakeDamage).
+    [SerializeField] private float damagePerSecond = 2.5f;
 
-    [Header("tiempo entre cada daño (en segundos)")]
-    [SerializeField] private float tickInterval = 1f;
+    //cada cuanto se aplica el dano acumulado (0 = en cada frame). El dano es proporcional al tiempo
+    //transcurrido, asi que el ritmo no depende de este valor. Se aplica en pasos cortos porque cada
+    //TakeDamage instancia el hitEffect del jugador.
+    [SerializeField] private float damageInterval = 0.1f;
 
-    //guarda una referencia a cada jugador que esta recibiendo damage
-    private Dictionary<PlayerControler, Coroutine> activeCoroutines = new Dictionary<PlayerControler, Coroutine>();
+    //un jugador puede tener varios colliders: se cuenta cuantos estan dentro para aplicar un solo dano
+    private class Victim
+    {
+        public int colliders;
+        public Coroutine routine;
+    }
+
+    private readonly Dictionary<PlayerControler, Victim> victims = new Dictionary<PlayerControler, Victim>();
 
     private void OnTriggerEnter(Collider other)
     {
         PlayerControler player = other.GetComponentInParent<PlayerControler>();
 
-        if (player != null && !activeCoroutines.ContainsKey(player))
+        if (player == null)
+            return;
+
+        if (!victims.TryGetValue(player, out Victim victim))
         {
-            Coroutine routine = StartCoroutine(ApplyDamageOverTime(player));
-            activeCoroutines.Add(player, routine);
+            victim = new Victim();
+            victims.Add(player, victim);
+            victim.routine = StartCoroutine(DamageOverTime(player));
         }
+
+        victim.colliders++;
     }
 
     private void OnTriggerExit(Collider other)
     {
         PlayerControler player = other.GetComponentInParent<PlayerControler>();
 
-        if (player != null && activeCoroutines.ContainsKey(player))
-        {
-            StopCoroutine(activeCoroutines[player]);
-            activeCoroutines.Remove(player);
-        }
+        if (player == null || !victims.TryGetValue(player, out Victim victim))
+            return;
+
+        victim.colliders--;
+
+        if (victim.colliders > 0)
+            return;
+
+        //el jugador salio de la zona: deja de recibir dano
+        if (victim.routine != null)
+            StopCoroutine(victim.routine);
+
+        victims.Remove(player);
     }
 
-
-    private IEnumerator ApplyDamageOverTime(PlayerControler player)
-    {
-        while (player != null)
-        {
-            //damage proporcional al tiempo de frame 
-            float elapsed = 0f;
-            while (elapsed < tickInterval)
-            {
-                if (player == null)
-                {
-                    break;
-                }
-                player.TakeDamage(damagePerTick * Time.deltaTime / tickInterval);
-                elapsed += Time.deltaTime;
-                yield return null;
-            }
-        }
-    }
     private void OnDisable()
     {
-        //limpia las corutinas activas al desactivar el objeto
-        foreach (var kv in new List<Coroutine>(activeCoroutines.Values))
+        //las corrutinas se detienen solas al desactivar; solo se limpia el registro
+        victims.Clear();
+    }
+
+    private IEnumerator DamageOverTime(PlayerControler player)
+    {
+        float elapsed = 0f;
+
+        while (player != null)
         {
-            if (kv != null)
-                StopCoroutine(kv);
+            yield return null;
+
+            //el jugador pudo morir o destruirse mientras esperaba
+            if (player == null)
+                break;
+
+            elapsed += Time.deltaTime;
+
+            if (elapsed < damageInterval)
+                continue;
+
+            player.TakeDamage(damagePerSecond * elapsed);
+            elapsed = 0f;
         }
-        activeCoroutines.Clear();
+
+        victims.Remove(player);
     }
 }

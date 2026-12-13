@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class PlayerInitialScript : MonoBehaviour
 {
@@ -18,6 +19,46 @@ public class PlayerInitialScript : MonoBehaviour
         transPlayer?.Invoke(player2.transform);
         Debug.Log("Se mando el Segundo Player");
         player2.GetComponent<PlayerID>().playerID = 2;
+        AsignarDispositivos(player1.GetComponent<PlayerInput>(), player2.GetComponent<PlayerInput>());
         mainCamera.SetActive(false);
+    }
+
+    //BB-014: los prefabs arrancan con el esquema Gamepad y PlayerInput reparte por su cuenta los dispositivos libres,
+    //asi que con teclado y raton el segundo jugador se quedaba sin controles. Aqui se asigna esquema y dispositivo a cada uno:
+    //2 o mas mandos: un mando por jugador. 1 mando: J1 teclado y raton, J2 el mando. Sin mandos: solo J1 con teclado y raton
+    private void AsignarDispositivos(PlayerInput input1, PlayerInput input2)
+    {
+        if (input1 == null || input2 == null)
+        {
+            Debug.LogError("Falta el componente PlayerInput en un prefab de jugador");
+            return;
+        }
+
+        //se sueltan los dispositivos que PlayerInput tomo al instanciar para repartirlos desde cero
+        if (input1.user.valid) input1.user.UnpairDevices();
+        if (input2.user.valid) input2.user.UnpairDevices();
+
+        var mandos = Gamepad.all;
+        bool hayTecladoYRaton = Keyboard.current != null && Mouse.current != null;
+
+        if (mandos.Count >= 2)
+        {
+            input1.SwitchCurrentControlScheme("Gamepad", mandos[0]);
+            input2.SwitchCurrentControlScheme("Gamepad", mandos[1]);
+        }
+        else if (hayTecladoYRaton)
+        {
+            input1.SwitchCurrentControlScheme("Keyboard&&Mouse", Keyboard.current, Mouse.current);
+            if (mandos.Count == 1)
+                input2.SwitchCurrentControlScheme("Gamepad", mandos[0]);
+            else
+                Debug.LogWarning("El jugador 2 no tiene controles: solo hay teclado y raton, conecta un mando");
+        }
+        else
+        {
+            Debug.LogWarning("No hay dispositivos suficientes para los dos jugadores (mandos: " + mandos.Count + ")");
+            if (mandos.Count == 1)
+                input1.SwitchCurrentControlScheme("Gamepad", mandos[0]);
+        }
     }
 }

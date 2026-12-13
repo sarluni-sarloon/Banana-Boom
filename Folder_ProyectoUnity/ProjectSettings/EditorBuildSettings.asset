@@ -5,9 +5,6 @@ EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Scenes:
-  - enabled: 0
-    path: Assets/Scenes/SampleScene.unity
-    guid: 99c9720ab356a0642a771bea13969a05
   - enabled: 1
     path: Assets/Scenes/Menu.unity
     guid: b1090ee592aa337419a8366f832ba9c9
@@ -22,7 +19,7 @@ EditorBuildSettings:
     guid: e87a0287266c0114893df9ede845a75a
   - enabled: 1
     path: Assets/Scenes/Win P2.unity
-    guid: a22ff92ae1686564dbe852c69e74e7e4
+    guid: 7a1c710f527dbab49b74a2084fc9bda8
   - enabled: 1
     path: Assets/Scenes/Creditos.unity
     guid: 9d47be9d469400844999d95ea1a49b4e
