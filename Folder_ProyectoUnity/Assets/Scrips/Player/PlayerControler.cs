@@ -1,4 +1,5 @@
-using System;
+﻿using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Events;
@@ -47,6 +48,12 @@ public class PlayerControler : MonoBehaviour, IthrowAble
     private bool isKnockback;
     public float knockbackDuration;
 
+    //aturdimiento (Coco): sin movimiento, salto, ataque ni cambio de arma (estos dos ultimos los bloquea WeaponManager)
+    private bool isStunned;
+    public bool IsStunned => isStunned;
+    private Coroutine stunCoroutine;
+    private StunVisualEffect stunVisual;
+
     private bool isGrounded;
     private RaycastHit hit;
 
@@ -63,6 +70,7 @@ public class PlayerControler : MonoBehaviour, IthrowAble
     private void Awake()
     {
         rb = GetComponent<Rigidbody>();
+        stunVisual = GetComponent<StunVisualEffect>();
     }
 
     private void Start()
@@ -99,7 +107,8 @@ public class PlayerControler : MonoBehaviour, IthrowAble
     // ---------------------- MOVEMENT ----------------------
     void MovePlayer()
     {
-        Vector3 inputDir = new Vector3(moveInput.x, 0, moveInput.y).normalized;
+        //aturdido: se trata como si no hubiera input (frena el movimiento horizontal)
+        Vector3 inputDir = isStunned ? Vector3.zero : new Vector3(moveInput.x, 0, moveInput.y).normalized;
 
         if (inputDir.magnitude > 0.1f)
         {
@@ -187,7 +196,7 @@ public class PlayerControler : MonoBehaviour, IthrowAble
 
     public void OnJump(InputAction.CallbackContext context)
     {
-        if (context.performed)
+        if (context.performed && !isStunned)
             canJump = true;
     }
 
@@ -227,6 +236,7 @@ public class PlayerControler : MonoBehaviour, IthrowAble
         Debug.Log("GM instance -> " + GameManager.Instance);
 
         _isDead = true;
+        CancelStun();
 
         if (_deathEffect != null)
             Instantiate(_deathEffect, transform.position, Quaternion.identity);
@@ -287,10 +297,39 @@ public class PlayerControler : MonoBehaviour, IthrowAble
             listener.enabled = true;
     }
 
+    // ---------------------- STUN ----------------------
+    //un golpe nuevo no reinicia ni alarga un aturdimiento en curso: asi el Coco no permite dejar a un rival bloqueado sin fin
+    public void Stun(float duration)
+    {
+        if (_isDead || isStunned || duration <= 0f)
+            return;
+
+        isStunned = true;
+        canJump = false; //cancela un salto que estuviera pendiente
+        stunVisual?.Play(duration);
+        stunCoroutine = StartCoroutine(StunCoroutine(duration));
+    }
+
+    private IEnumerator StunCoroutine(float duration)
+    {
+        yield return new WaitForSeconds(duration);
+        isStunned = false;
+        stunCoroutine = null;
+        stunVisual?.Stop();
+    }
+
+    private void CancelStun()
+    {
+        if (stunCoroutine != null) { StopCoroutine(stunCoroutine); stunCoroutine = null; }
+        isStunned = false;
+        stunVisual?.Stop();
+    }
+
     // ---------------------- KNOCKBACK ----------------------
     public void Throw()
     {
         isKnockback = true;
+        CancelInvoke(nameof(DisableKnockback));
         Invoke(nameof(DisableKnockback), knockbackDuration);
     }
 

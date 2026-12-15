@@ -13,13 +13,14 @@ MonoBehaviour:
   m_Name: DataPapaya
   m_EditorClassIdentifier: 
   weaponName: PapayaBom
-  weaponIcon: {fileID: 0}
+  weaponIcon: {fileID: 21300000, guid: 87ab7c4845157f149ba1f99a791ef2ac, type: 3}
   maxAmmo: 10
-  damage: 5
+  damage: 15
   fireRate: 0.5
   reloadTime: 2
-  projectilePrefab: {fileID: 0}
-  shootForce: 20
+  projectilePrefab: {fileID: 4718194815826292937, guid: 9b7b2d6bcc66e3749949078297eec13d, type: 3}
+  shootForce: 14
+  throwUpwardForce: 5
   punchForce: 15
   explosionRadius: 3
   stunDuration: 4

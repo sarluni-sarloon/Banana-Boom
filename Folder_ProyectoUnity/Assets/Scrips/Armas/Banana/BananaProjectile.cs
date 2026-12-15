@@ -5,6 +5,9 @@ public class BananaProjectile : MonoBehaviour
     public float damage = 5f;
     public float speed = 20f;
 
+    [Tooltip("Segundos hasta que un disparo que no impacta se destruye solo (BB-013). A 20 m/s, 10 s son unos 200 m")]
+    [SerializeField] private float lifeTime = 10f;
+
     [HideInInspector] public Transform owner;
     [HideInInspector] public AudioClip impactClip;
 
@@ -18,6 +21,9 @@ public class BananaProjectile : MonoBehaviour
     private void Start()
     {
         rb.linearVelocity = transform.forward * speed;
+
+        //los disparos fallados no deben vivir para siempre (BB-013)
+        Destroy(gameObject, lifeTime);
     }
 
     private void OnCollisionEnter(Collision collision)

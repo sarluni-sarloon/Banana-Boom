@@ -289,11 +289,11 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 461834739}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 697, y: -429}
-  m_SizeDelta: {x: 361.7234, y: 145.401}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 0}
+  m_AnchoredPosition: {x: 0, y: 92.8}
+  m_SizeDelta: {x: 407.3679, y: 163.7487}
+  m_Pivot: {x: 0.5, y: 0}
 --- !u!114 &213945819
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -400,6 +400,7 @@ GameObject:
   - component: {fileID: 461834738}
   - component: {fileID: 461834737}
   - component: {fileID: 461834736}
+  - component: {fileID: 9100000000000000050}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -492,6 +493,30 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!114 &9100000000000000050
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 461834735}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b3084166eb32453a97fb19495f030697, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  logoTransform: {fileID: 1629425492}
+  pressAnyButtonImage: {fileID: 213945819}
+  ambientDirectionalLight: {fileID: 1349317405}
+  particleMaterial: {fileID: 2100000, guid: 8d244b42458199344aaea0c6c77cbb90, type: 2}
+  logoBreathScale: 1.045
+  logoBreathDuration: 2.2
+  glowColor: {r: 1, g: 0.86, b: 0.28, a: 0.48}
+  pressPulseScale: 1.06
+  pressPulseDuration: 0.9
+  pressBrightColor: {r: 1, g: 0.96, b: 0.65, a: 1}
+  lightPulseDelta: 0.18
+  lightPulseDuration: 2.8
 --- !u!1 &679791907
 GameObject:
   m_ObjectHideFlags: 0
@@ -801,7 +826,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 14.444}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -18, y: 147}
+  m_AnchoredPosition: {x: 0, y: 97.59}
   m_SizeDelta: {x: 273.4222, y: 155.9211}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1629425493

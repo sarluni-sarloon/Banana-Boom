@@ -7,6 +7,12 @@ public class WeaponUI : MonoBehaviour
 
     public void UpdateWeaponIcon(Sprite newIcon)
     {
+        if (weaponImage == null)
+        {
+            return;
+        }
+
         weaponImage.sprite = newIcon;
+        weaponImage.enabled = newIcon != null;
     }
 }

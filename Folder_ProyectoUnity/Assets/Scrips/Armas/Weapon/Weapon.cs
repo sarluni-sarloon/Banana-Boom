@@ -17,31 +17,50 @@ public abstract class Weapon : MonoBehaviour, Iweapon
     [SerializeField] public int currentAmmo;
     [SerializeField] public bool canFire = true;
     protected bool isReloading = false;
+    private bool ammoInitialized = false;
 
     public Sprite weaponIcon => weaponData != null ? weaponData.WeaponIcon : null;
 
+    protected virtual void Awake()
+    {
+        EnsureAmmoInitialized();
+    }
+
     protected virtual void Start()
     {
-        if (weaponData != null)
-        {
-            currentAmmo = weaponData.MaxAmmo;
-        }
+        EnsureAmmoInitialized();
+    }
+
+    private void EnsureAmmoInitialized()
+    {
+        if (ammoInitialized || weaponData == null) return;
+        currentAmmo = weaponData.MaxAmmo;
+        ammoInitialized = true;
     }
 
     private void OnEnable()
     {
         canFire = true;
         isReloading = false;
+    }
 
-        if (weaponData != null)
-            currentAmmo = weaponData.MaxAmmo;
+    protected void IgnoreOwnerCollisions(GameObject projectileObj)
+    {
+        if (projectileObj == null) return;
+        Collider projCol = projectileObj.GetComponentInChildren<Collider>();
+        if (projCol == null) return;
+
+        foreach (Collider col in transform.root.GetComponentsInChildren<Collider>())
+        {
+            Physics.IgnoreCollision(projCol, col, true);
+        }
     }
 
     public abstract void Fire();
 
     public virtual void Reload()
     {
-        if (isReloading || weaponData == null) return;
+        if (isReloading || weaponData == null || currentAmmo >= weaponData.MaxAmmo) return;
 
         isReloading = true;
         Debug.Log(weaponData.WeaponName + " recargando...");

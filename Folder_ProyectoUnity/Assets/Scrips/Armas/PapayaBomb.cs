@@ -1,62 +1,53 @@
-/*using UnityEngine;
-using System.Collections;
+using UnityEngine;
+
 public class PapayaBomb : Weapon
 {
     [Header("Prefabs y Puntos")]
-    [SerializeField] private GameObject papayaPrefab;
     [SerializeField] private Transform shootPoint;
-
-    [Header("Movimiento Curvo")]
-    [SerializeField] private float travelTime = 1.2f;
-    [SerializeField] private float distance = 6f;
-    [SerializeField] private AnimationCurve heightCurve;
-
-    private void Reset()
-    {
-    
-        heightCurve = AnimationCurve.EaseInOut(0, 0, 1, 1);
-    }
-
+    [SerializeField] private float fuseTime = 2f;
+    [SerializeField] private float defaultThrowUpwardForce = 5f;
+    [SerializeField] private float defaultExplosionRadius = 3f;
+    [SerializeField] private float defaultDamage = 15f;
+    [SerializeField] private float defaultExplosionForce = 15f;
 
     public override void Fire()
     {
-        if (ammo <= 0)
+        if (!canFire || isReloading || currentAmmo <= 0)
+            return;
+
+        if (weaponData == null || weaponData.ProjectilePrefab == null)
         {
-            Debug.Log("No hay papayas.");
+            Debug.LogWarning("PapayaBomb: falta WeaponData o ProjectilePrefab");
             return;
         }
 
-        ammo--;
+        Transform spawnPoint = shootPoint != null ? shootPoint : transform;
+        GameObject papaya = Instantiate(weaponData.ProjectilePrefab, spawnPoint.position, spawnPoint.rotation);
+        IgnoreOwnerCollisions(papaya);
 
-        GameObject papaya = Instantiate(papayaPrefab, shootPoint.position, shootPoint.rotation);
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlaySFX(weaponData.FireClip);
 
-        StartCoroutine(MovePapayaCurve(papaya));
-    }
+        PapayaThrown thrown = papaya.GetComponent<PapayaThrown>();
+        if (thrown == null)
+            thrown = papaya.AddComponent<PapayaThrown>();
 
-    private IEnumerator MovePapayaCurve(GameObject papaya)
-    {
-        Vector3 startPos = shootPoint.position;
-        Vector3 endPos = shootPoint.position + shootPoint.forward * distance;
+        float radius = weaponData.ExplosionRadius > 0f ? weaponData.ExplosionRadius : defaultExplosionRadius;
+        float dmg = weaponData.Damage > 0 ? weaponData.Damage : defaultDamage;
+        float force = weaponData.PunchForce > 0f ? weaponData.PunchForce : defaultExplosionForce;
+        thrown.Configure(fuseTime, radius, dmg, force, weaponData.ImpactClip);
 
-        float elapsed = 0f;
-
-        while (elapsed < travelTime)
+        Rigidbody rb = papaya.GetComponent<Rigidbody>();
+        if (rb != null)
         {
-            elapsed += Time.deltaTime;
-
-            float t = elapsed / travelTime; 
-
-
-            Vector3 pos = Vector3.Lerp(startPos, endPos, t);
-
-
-            pos.y += heightCurve.Evaluate(t);
-
-            papaya.transform.position = pos;
-
-            yield return null;
+            float upward = weaponData.ThrowUpwardForce > 0f ? weaponData.ThrowUpwardForce : defaultThrowUpwardForce;
+            rb.linearVelocity = spawnPoint.forward * weaponData.ShootForce + Vector3.up * upward;
         }
 
-        Destroy(papaya);
+        currentAmmo--;
+        StartCoroutine(FireCooldown(weaponData.FireRate));
+
+        if (currentAmmo <= 0)
+            Reload();
     }
-}*/
+}

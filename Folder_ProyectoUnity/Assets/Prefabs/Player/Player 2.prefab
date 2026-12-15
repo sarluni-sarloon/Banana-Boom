@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3063440613812012175}
   - component: {fileID: 167699656534996459}
+  - component: {fileID: 9100000000000000001}
   m_Layer: 6
   m_Name: GunnPoint
   m_TagString: Untagged
@@ -49,6 +50,20 @@ MonoBehaviour:
   currentAmmo: 0
   canFire: 1
   firePoint: {fileID: 2843227200165608323}
+--- !u!114 &9100000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 90714433621864144}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 77040f2334859c04f846ae3619916174, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  animDuration: 0.25
+  hiddenOffset: {x: 0.5, y: -0.5, z: 0}
 --- !u!1 &176948489038120478
 GameObject:
   m_ObjectHideFlags: 0
@@ -482,6 +497,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8258118876465870804}
   - component: {fileID: 7415975546191235073}
+  - component: {fileID: 9100000000000000002}
   m_Layer: 6
   m_Name: Punch
   m_TagString: Untagged
@@ -531,6 +547,20 @@ MonoBehaviour:
   extendTime: 0.08
   retractTime: 0.14
   fistColor: {r: 1, g: 0.85, b: 0.2, a: 1}
+--- !u!114 &9100000000000000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1639877089126446382}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 77040f2334859c04f846ae3619916174, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  animDuration: 0.25
+  hiddenOffset: {x: 0.5, y: -0.5, z: 0}
 --- !u!1 &2018519349463513981
 GameObject:
   m_ObjectHideFlags: 0
@@ -806,6 +836,8 @@ MonoBehaviour:
   allWeaponsInInspector:
   - {fileID: 7415975546191235073}
   - {fileID: 167699656534996459}
+  - {fileID: 9100000000000000021}
+  - {fileID: 9100000000000000024}
   weaponHolder: {fileID: 2843227200165608323}
   weaponUI: {fileID: 2766032310863275841}
 --- !u!1 &3722408436423713071
@@ -821,6 +853,7 @@ GameObject:
   - component: {fileID: 5436078626950641886}
   - component: {fileID: 6965405511972725129}
   - component: {fileID: 3411211560142103501}
+  - component: {fileID: 9100000000000000040}
   m_Layer: 6
   m_Name: Player 2
   m_TagString: Player
@@ -1549,8 +1582,51 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 03ba4d159a430ac4caa099064a30ad65, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 9100000000000000021}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 03ba4d159a430ac4caa099064a30ad65, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 9100000000000000022}
   m_SourcePrefab: {fileID: 100100000, guid: 03ba4d159a430ac4caa099064a30ad65, type: 3}
+--- !u!1 &9100000000000000020 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 03ba4d159a430ac4caa099064a30ad65, type: 3}
+  m_PrefabInstance: {fileID: 412917250381597051}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &9100000000000000021
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9100000000000000020}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70fafdf7795d8a44dbe2ad54b1507b21, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  weaponData: {fileID: 11400000, guid: 7d8317d7be397a9438a74df77c5aa96a, type: 2}
+  currentAmmo: 0
+  canFire: 1
+  shootPoint: {fileID: 2843227200165608323}
+  defaultThrowUpwardForce: 5
+  defaultStunDuration: 2.5
+--- !u!114 &9100000000000000022
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9100000000000000020}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 77040f2334859c04f846ae3619916174, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  animDuration: 0.25
+  hiddenOffset: {x: 0.5, y: -0.5, z: 0}
 --- !u!4 &157700136617455248 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 03ba4d159a430ac4caa099064a30ad65, type: 3}
@@ -1735,8 +1811,54 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 7c0d32d988c3c894e965bba4b3900d37, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 9100000000000000024}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 7c0d32d988c3c894e965bba4b3900d37, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 9100000000000000025}
   m_SourcePrefab: {fileID: 100100000, guid: 7c0d32d988c3c894e965bba4b3900d37, type: 3}
+--- !u!1 &9100000000000000023 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 7c0d32d988c3c894e965bba4b3900d37, type: 3}
+  m_PrefabInstance: {fileID: 5174976406934441991}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &9100000000000000024
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9100000000000000023}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1ef8e4ae05f1704f915200a869782de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  weaponData: {fileID: 11400000, guid: d93d14fd83217eb42b8f94d66c022654, type: 2}
+  currentAmmo: 0
+  canFire: 1
+  shootPoint: {fileID: 2843227200165608323}
+  fuseTime: 2
+  defaultThrowUpwardForce: 5
+  defaultExplosionRadius: 3
+  defaultDamage: 15
+  defaultExplosionForce: 15
+--- !u!114 &9100000000000000025
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9100000000000000023}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 77040f2334859c04f846ae3619916174, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  animDuration: 0.25
+  hiddenOffset: {x: 0.5, y: -0.5, z: 0}
 --- !u!4 &4637455146935629804 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 7c0d32d988c3c894e965bba4b3900d37, type: 3}
@@ -1894,3 +2016,28 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6745143243895775995, guid: 280406faaea58144986377701c15b84a, type: 3}
   m_PrefabInstance: {fileID: 8858224328652740984}
   m_PrefabAsset: {fileID: 0}
+
+--- !u!114 &9100000000000000040
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3722408436423713071}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e90b6032610484da1bbecc618cd7186, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  swayTarget: {fileID: 2302830969797586211}
+  starMesh: {fileID: 4300000, guid: 5cd3984e3d521b949b5dbeff045f62b9, type: 3}
+  starMaterial: {fileID: 2100000, guid: 39029f13e4f0bd94493ed939a7feff9c, type: 2}
+  headOffset: {x: 0, y: 1.35, z: 0}
+  starCount: 4
+  orbitRadius: 0.45
+  orbitSpeed: 240
+  starScale: 0.22
+  starBobAmplitude: 0.06
+  starBobFrequency: 6
+  swayAngle: 9
+  swayFrequency: 7

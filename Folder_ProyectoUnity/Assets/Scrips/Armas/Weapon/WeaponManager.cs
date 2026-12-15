@@ -11,8 +11,14 @@ public class WeaponManager : MonoBehaviour
     //instanciamos
     private CircularList<Weapon> weaponCircularList = new CircularList<Weapon>();
 
+    //jugador dueno de este WeaponManager: aturdido no puede disparar ni cambiar de arma
+    private PlayerControler owner;
+    private bool IsBlocked => owner != null && owner.IsStunned;
+
     private void Start()
     {
+        owner = GetComponentInParent<PlayerControler>();
+
         Weapon[] weaponsInHierarchy = weaponHolder.GetComponentsInChildren<Weapon>(true);
 
         if (weaponsInHierarchy.Length == 0)
@@ -28,18 +34,19 @@ public class WeaponManager : MonoBehaviour
             w.transform.SetParent(weaponHolder, false);
             w.transform.localPosition = Vector3.zero;
             w.transform.localRotation = Quaternion.identity;
+            if (w.TryGetComponent<WeaponEffects>(out var effects))
+            {
+                effects.SetOrigin(Vector3.zero);
+            }
         }
 
         // Equipa la primera arma
-        weaponCircularList.GetCurrent()?.Equip();
-        weaponCircularList.GetCurrent()?.gameObject.SetActive(true);
-
-        weaponUI.UpdateWeaponIcon(weaponCircularList.GetCurrent().weaponIcon);
+        EquipCurrentWeapon(false);
     }
 
     public void OnNextWeapon(InputAction.CallbackContext context)
     {
-        if (!context.performed)
+        if (!context.performed || IsBlocked)
         {
             return;
         }
@@ -51,15 +58,12 @@ public class WeaponManager : MonoBehaviour
         weaponCircularList.Next();
 
         //activa y equipar la nueva arma
-        weaponCircularList.GetCurrent()?.Equip();
-        weaponCircularList.GetCurrent()?.gameObject.SetActive(true);
-
-        weaponUI.UpdateWeaponIcon(weaponCircularList.GetCurrent().weaponIcon);
+        EquipCurrentWeapon(true);
     }
 
     public void OnPreviousWeapon(InputAction.CallbackContext context)
     {
-        if (!context.performed)
+        if (!context.performed || IsBlocked)
         { 
             return;
         }
@@ -67,15 +71,34 @@ public class WeaponManager : MonoBehaviour
         weaponCircularList.GetCurrent()?.gameObject.SetActive(false);
         //pa retroceder un nodo, lo mismo q el anterior
         weaponCircularList.Prev();
-        weaponCircularList.GetCurrent()?.Equip();
-        weaponCircularList.GetCurrent()?.gameObject.SetActive(true);
+        EquipCurrentWeapon(true);
+    }
 
-        weaponUI.UpdateWeaponIcon(weaponCircularList.GetCurrent().weaponIcon);
+    private void EquipCurrentWeapon(bool playSwitchEffect)
+    {
+        Weapon current = weaponCircularList.GetCurrent();
+        if (current == null)
+        {
+            return;
+        }
+
+        current.Equip();
+        current.gameObject.SetActive(true);
+
+        if (playSwitchEffect && current.TryGetComponent<WeaponEffects>(out var effects))
+        {
+            effects.PlaySwitchTween();
+        }
+
+        if (weaponUI != null)
+        {
+            weaponUI.UpdateWeaponIcon(current.weaponIcon);
+        }
     }
 
     public void OnFireWeapon(InputAction.CallbackContext context)
     {
-        if (context.performed)
+        if (context.performed && !IsBlocked)
         {
             //llamo al metodo del arma actual, cuando presiono el boton de disparo
             weaponCircularList.GetCurrent()?.Fire();
@@ -84,7 +107,7 @@ public class WeaponManager : MonoBehaviour
 
     public void OnReloadWeapon(InputAction.CallbackContext context)
     {
-        if (context.performed)
+        if (context.performed && !IsBlocked)
         {
             weaponCircularList.GetCurrent()?.Reload();
         }

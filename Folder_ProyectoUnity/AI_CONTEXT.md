@@ -45,7 +45,7 @@ Banana-Boom/                  repositorio Git
 ```
 
 ## 5. Escenas y prefabs importantes
-Flujo: `Menu` → `Looby` → `GamePlay` → `Win P1` / `Win P2` → `Looby`. `Creditos` está en el build, pero nada la carga.
+Flujo: `Menu` → `Looby` → `GamePlay` → `Win P1` / `Win P2` → `Looby`. `Looby` tiene botones a `Creditos` y a `Menu`, y `Creditos` vuelve a `Menu` (BB-021, hecho; validado manualmente por el usuario).
 
 | Elemento | Uso |
 |---|---|

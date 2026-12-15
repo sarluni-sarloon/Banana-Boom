@@ -1,44 +1,49 @@
-/*using UnityEngine;
+using UnityEngine;
 
 public class CoconutProjectile : Weapon
 {
     [Header("Proyectil Settings")]
-    [SerializeField] private GameObject coconutPrefab;
     [SerializeField] private Transform shootPoint;
-
-    [SerializeField] private float distance;
-    [SerializeField] private float height;
-    [SerializeField] private float travelTime;
-
-    [SerializeField] private int stunTime;
-
+    [SerializeField] private float defaultThrowUpwardForce = 5f;
+    [SerializeField] private float defaultStunDuration = 2.5f;
 
     public override void Fire()
     {
-        if (ammo <= 0)
+        if (!canFire || isReloading || currentAmmo <= 0)
+            return;
+
+        if (weaponData == null || weaponData.ProjectilePrefab == null)
         {
-            Debug.Log("No hay cocos para lanzar.");
+            Debug.LogWarning("CoconutProjectile: falta WeaponData o ProjectilePrefab");
             return;
         }
 
-        ammo--;
+        Transform spawnPoint = shootPoint != null ? shootPoint : transform;
+        GameObject coconut = Instantiate(weaponData.ProjectilePrefab, spawnPoint.position, spawnPoint.rotation);
+        IgnoreOwnerCollisions(coconut);
 
-        Debug.Log($"{weaponName} lanza un coco curvo y aturde por {stunTime}s");
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlaySFX(weaponData.FireClip);
 
-        GameObject coconut = Instantiate(coconutPrefab, shootPoint.position, shootPoint.rotation);
+        CoconutThrown thrown = coconut.GetComponent<CoconutThrown>();
+        if (thrown == null)
+            thrown = coconut.AddComponent<CoconutThrown>();
 
-        CoconutCurve curve = coconut.GetComponent<CoconutCurve>();
+        thrown.owner = transform.root;
+        thrown.stunDuration = weaponData.StunDuration > 0f ? weaponData.StunDuration : defaultStunDuration;
+        thrown.impactClip = weaponData.ImpactClip;
 
-        if (curve == null)
+        Rigidbody rb = coconut.GetComponent<Rigidbody>();
+        if (rb != null)
         {
-            curve = coconut.AddComponent<CoconutCurve>();
+            float upward = weaponData.ThrowUpwardForce > 0f ? weaponData.ThrowUpwardForce : defaultThrowUpwardForce;
+            rb.linearVelocity = spawnPoint.forward * weaponData.ShootForce + Vector3.up * upward;
         }
 
-        curve.Setup(shootPoint, distance, height, travelTime);
-    }
+        currentAmmo--;
+        StartCoroutine(FireCooldown(weaponData.FireRate));
 
-    public override void Reload()
-    {
-        Debug.Log($"{weaponName} recarga sus cocos.");
+        if (currentAmmo <= 0)
+            Reload();
     }
-}*/
+}

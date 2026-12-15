@@ -12,6 +12,9 @@ EditorBuildSettings:
     path: Assets/Scenes/Looby.unity
     guid: a35bb25e7c223f24b819cf1104fa1341
   - enabled: 1
+    path: Assets/Scenes/CharacterSelect.unity
+    guid: 861b80b90d358e748b7aeda66f9ab339
+  - enabled: 1
     path: Assets/Scenes/GamePlay.unity
     guid: 1e4e9b76b6145294698bec36f931910b
   - enabled: 1

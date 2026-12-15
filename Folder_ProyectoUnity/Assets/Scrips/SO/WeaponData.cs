@@ -16,6 +16,8 @@ public class WeaponData : ScriptableObject
     [Header("Visual")]
     [SerializeField] private GameObject projectilePrefab;
     [SerializeField] private float shootForce = 20f;
+    //velocidad hacia arriba del lanzamiento en arco (Coco y Papaya). 0 = tiro recto
+    [SerializeField] private float throwUpwardForce = 0f;
 
     [Header("Propiedades Especiales (opcionales)")]
     [SerializeField] private float punchForce = 15f;       
@@ -35,6 +37,7 @@ public class WeaponData : ScriptableObject
     public float ReloadTime => reloadTime;
     public GameObject ProjectilePrefab => projectilePrefab;
     public float ShootForce => shootForce;
+    public float ThrowUpwardForce => throwUpwardForce;
     public float PunchForce => punchForce;
     public float ExplosionRadius => explosionRadius;
     public float StunDuration => stunDuration;

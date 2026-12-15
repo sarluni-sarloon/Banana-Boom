@@ -11,6 +11,8 @@ public class GestorEscena : MonoBehaviour
         SceneEvents.OnPlayer1Win += CargarEscenaP1;
         SceneEvents.OnPlayer2Win += CargarEscenaP2;
         SceneEvents.OnExit += CargarSalida;
+        SceneEvents.OnCreditos += CargarCreditos;
+        SceneEvents.OnSeleccionPersonajes += CargarSeleccionPersonajes;
     }
     private void OnDisable()
     {
@@ -20,10 +22,16 @@ public class GestorEscena : MonoBehaviour
         SceneEvents.OnPlayer1Win -= CargarEscenaP1;
         SceneEvents.OnPlayer2Win -= CargarEscenaP2;
         SceneEvents.OnExit -= CargarSalida;
+        SceneEvents.OnCreditos -= CargarCreditos;
+        SceneEvents.OnSeleccionPersonajes -= CargarSeleccionPersonajes;
     }
     void CargarJuego()
     {
-        SceneManager.LoadScene("GamePlay");
+        SceneTransition.LoadSceneWithFade("GamePlay");
+    }
+    void CargarSeleccionPersonajes()
+    {
+        SceneTransition.LoadSceneWithFade("CharacterSelect");
     }
     void CargarLobby()
     {
@@ -32,6 +40,10 @@ public class GestorEscena : MonoBehaviour
     void CargarMenu()
     {
         SceneManager.LoadScene("Menu");
+    }
+    void CargarCreditos()
+    {
+        SceneManager.LoadScene("Creditos");
     }
     void CargarEscenaP1()
     {

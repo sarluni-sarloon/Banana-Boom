@@ -9,6 +9,8 @@ public class SceneEvents : MonoBehaviour
     public static event Action OnPlayer1Win;
     public static event Action OnPlayer2Win;
     public static event Action OnExit;
+    public static event Action OnCreditos;
+    public static event Action OnSeleccionPersonajes;
 
     public static void Jugar()
     {
@@ -34,5 +36,13 @@ public class SceneEvents : MonoBehaviour
     public static void Exit()
     {
         OnExit?.Invoke();
+    }
+    public static void Creditos()
+    {
+        OnCreditos?.Invoke();
+    }
+    public static void SeleccionPersonajes()
+    {
+        OnSeleccionPersonajes?.Invoke();
     }
 }

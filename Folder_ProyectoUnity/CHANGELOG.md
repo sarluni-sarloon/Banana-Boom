@@ -15,6 +15,54 @@ No hay historial anterior documentado: este registro empieza el 2026-12-12.
 - Commit o rama:
 ```
 
+## 2026-12-14 — CharacterSelect: texto de aviso solapado con la leyenda; BB-009 verificado y BB-013
+- Autor/IA: Claude
+- Tarea (ID del ROADMAP): arreglo de interfaz de `CharacterSelect` (sin ID; esa escena y sus scripts no están en el ROADMAP) y BB-013. BB-009: solo verificación.
+- Cambios:
+  - `CharacterSelect.unity`: el objeto `Canvas UI/Aviso` (mensajes 'Pulsa A o haz clic en COMENZAR' y 'Conecta un mando para el jugador 2') se solapaba unos 25 px con la fila de la `Leyenda` (Confirmar, Atrás y los botones A y B). Solo cambió su `anchoredPosition`, de (0, -478) a (490, -490): queda a la derecha de la leyenda, en su misma fila. Sin cambios de tamaño, fuente, texto ni scripts.
+  - `BananaProjectile.cs`: campo serializado `lifeTime` (10 s por defecto) y `Destroy(gameObject, lifeTime)` en `Start` (BB-013). Los disparos que impactan no cambian.
+  - BB-009: sin cambios de código. `Weapon.OnEnable` ya no rellena la munición; el arreglo ya estaba en el proyecto sin registrar.
+- Archivos modificados: `Assets/Scenes/CharacterSelect.unity`, `Assets/Scrips/Armas/Banana/BananaProjectile.cs`, `ROADMAP.md`, `CHANGELOG.md`. Además, una captura de pantalla que Claude generó al diagnosticar dejó `Assets/Screenshots/` (`Screenshots.meta`, `screenshot-20261214-192203.png` y su `.meta`): no forma parte de la tarea y está pendiente de que el usuario autorice borrarla.
+- Verificación:
+  - `CharacterSelect`: se midieron en el Editor (modo Edición, sin entrar en Play) los límites de los glifos de todos los textos de `Canvas UI`, incluidas las dos variantes del aviso. Antes: 8 solapes texto-texto entre `Aviso` y la leyenda. Después: 0 solapes entre textos y ninguno del aviso sobre imágenes (el aviso ocupa x 192 a 788; la leyenda termina en x 144; sigue dentro del lienzo en 4:3). Escena guardada, consola sin errores ni avisos. **No se vio en Play Mode ni se comprobó a ojo**: la captura de la vista Game no se pudo ver desde esta sesión.
+  - `BananaProjectile`: compila (consola sin errores), el campo `lifeTime` existe y `Banana.prefab` lo lee con 10. Se normalizaron los finales de línea (CRLF) y la sangría tras la edición. **No probado en Play Mode.**
+- Pendiente o riesgos:
+  - Decisión de diseño: `lifeTime` de 10 s (unos 200 m); la arena mide unos 330 m. Ajustable en el componente de `Banana.prefab`.
+  - La posición del aviso es una propuesta: la causa de fondo es que la `Leyenda` (ancla abajo a la izquierda) tiene sus hijos con ancla centrada y desplazados 350 px a la derecha de su esquina; no se corrigió para no mover el diseño actual.
+  - BB-008 (siguiente tarea P1 pendiente) no se hizo: cambia `Packages/manifest.json`, que requiere autorización, y es el paquete `unity-mcp` con el que se conecta la IA a Unity. F1-01 requiere un commit.
+  - `CharacterSelect.unity`, `CharacterSelectController.cs` y `CharacterSelection.cs` no están documentados en `AI_CONTEXT.md` ni en el ROADMAP.
+- Commit o rama: sin commit ni push.
+
+## 2026-12-13 — BB-021: validación manual y cierre
+- Autor/IA: Claude
+- Tarea (ID del ROADMAP): BB-021 (pasa de `En revisión` a `Hecho`)
+- Cambios: solo documentación; se registra la validación del usuario y se cierra la tarea.
+- Archivos modificados: `ROADMAP.md`, `CHANGELOG.md` y `AI_CONTEXT.md`.
+- Verificación: el usuario probó manualmente y confirmó que todo funciona correctamente (no detalló dispositivos de entrada, resoluciones ni build). Antes, Claude auditó código, conexiones de botones, Build Settings y documentación en modo de solo lectura.
+- Pendiente o riesgos: según las posiciones en píxeles del canvas de `Looby`, los botones podrían quedar cortados en resoluciones pequeñas como 1280×720 (cálculo, sin comprobación visual). `Player.prefab` tiene un cambio sin commit ajeno a BB-021; revisarlo por separado.
+- Commit o rama: sin commit ni push.
+
+## 2026-12-13 — BB-021: acceso a `Creditos` y regreso al menú
+- Autor/IA: Claude
+- Tarea (ID del ROADMAP): BB-021 (pasa a `En revisión`)
+- Cambios:
+  - `ButtonScene.cs`: `TipoBoton.Creditos` (valor 4, al final del enum) y su `case`, que llama a `SceneEvents.Creditos()`. Los valores 0 a 3 no cambian, así que los botones serializados de `Looby`, `Win P1` y `Win P2` siguen igual.
+  - `SceneEvents.cs`: evento `OnCreditos` y método `Creditos()`. `GestorEscena.cs`: suscripción y desuscripción de `OnCreditos` y `CargarCreditos()` (`SceneManager.LoadScene("Creditos")`).
+  - `Looby.unity`: botón `Creditos` (clon de `Play` con el sprite `Button-Credits`, tipo `Creditos`, 400×242 en (656, -35)) y botón `VolverMenu` (clon de `Exit`, texto "Volver al menú", tipo `MenuPrincipal`, en (-733,9, -346,1), margen de texto de 16 px). Ambos quedan antes del `Panel` de opciones. Se comprobó que el `OnClick` de cada clon apunta a su propio `ButtonScene` y que los de `Play` y `Exit` no cambiaron.
+  - `Creditos.unity`: cámara con fondo de color sólido; `UI Creditos` (`Canvas` Overlay, `ScaleWithScreenSize` 1920×1080) con título, subtítulo "Banana Boom", lista de recursos externos y botón `VolverMenu` (tipo `MenuPrincipal`, mismo estilo que `Exit`); objeto `changeScene` con `GestorEscena`; `EventSystem.firstSelectedGameObject` = `VolverMenu`.
+  - Recursos acreditados (de sus archivos de licencia o readme y del `manifest.json`): DOTween (Daniele Giardini, Demigiant), Cartoon FX Remaster FREE (Jean Moreno), Kino Bloom (Keijiro Takahashi, MIT), paquetes de Unity y emojis de muestra de TextMesh Pro (EmojiOne). No se acreditan el skybox, la música ni los efectos de sonido porque no hay autor ni licencia documentados; no se escribió ningún nombre de integrante.
+- Archivos modificados: `Assets/Scrips/Scene/ButtonScene.cs`, `Assets/Scrips/Scene/SceneEvents.cs`, `Assets/Scrips/Scene/GestorEscena.cs`, `Assets/Scenes/Looby.unity`, `Assets/Scenes/Creditos.unity`, `ROADMAP.md`, `CHANGELOG.md` y `AI_CONTEXT.md` (una frase del flujo). Sin archivos nuevos en `Assets` ni `.meta` nuevos. `Player.prefab` aparecía modificado a las 15:20 (hora local), antes de esta sesión, y no se tocó.
+- Verificación (compilado y probado en Play Mode con clics de UI simulados; no es una prueba con input real):
+  - Compila: consola sin errores ni avisos tras recompilar; por reflexión existen `OnCreditos`, `Creditos()` y `CargarCreditos`, y el enum conserva Jugar 0, MenuPrincipal 1, Looby 2, Exit 3, Creditos 4.
+  - Play Mode desde `Menu` (Editor con foco): `Menu` → `Looby` (con `SceneEvents.Lobby()`), clic de UI en `Creditos` → `Creditos`, clic en `VolverMenu` → `Menu`, `Menu` → `Looby`, clic en `VolverMenu` de `Looby` → `Menu`, `Menu` → `Looby`, segundo clic en `Creditos` → `Creditos`. Cada cambio de escena fue el esperado.
+  - Durante el recorrido: 1 suscriptor por evento (`OnCreditos`, `OnVolverMenu`, `OnLobby`, `OnJugar`, `OnExit`), 1 `AudioManager` tras cada regreso a `Looby`, música `lobby` sonando, 1 `AudioListener` activo en `Creditos`, `VolverMenu` seleccionado en `Creditos`; consola sin errores ni avisos.
+  - Capturas de la vista Game (16:9) en Play Mode, guardadas en `Temp/BB021` (fuera de `Assets`): los botones nuevos se ven, el de `Creditos` no se solapa con `Play` y la lista de recursos cabe entera en `Creditos`.
+  - El margen de 16 px del texto de ambos `VolverMenu` se añadió después de las capturas y solo se comprobó leyendo la propiedad.
+- Pendiente o riesgos:
+  - Sin probar: clic real con ratón, teclado o mando; tecla real en `Menu` (`PressAnyButtonn`); resoluciones distintas de la 16:9 de la vista Game; una build; y a oído el posible instante de sonido del segundo `AudioManager` al volver a `Looby`.
+  - A decidir: el arte `Button-Credits` dice "Credits" en inglés; `Menu` no tiene `SceneMusic`, así que sigue la música de `Looby`; faltan los nombres del equipo y el origen y la licencia del skybox y del audio.
+- Commit o rama: sin commit ni push.
+
 ## 2026-12-13 — BB-018: HUD por cámara y destello de daño independiente por jugador
 - Autor/IA: Claude (continuación del trabajo de otra cuenta, que se interrumpió mientras preparaba las pruebas de resolución)
 - Tarea (ID del ROADMAP): BB-018 (pasa a `Hecho`, aceptado por el usuario); cubre también el paso B de BB-017 (destello de pantalla)

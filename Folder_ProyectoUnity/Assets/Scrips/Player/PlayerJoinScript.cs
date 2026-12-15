@@ -10,12 +10,12 @@ public class PlayerInitialScript : MonoBehaviour
     public static event Action<Transform> transPlayer;
     private void Start()
     {
-        GameObject player1 =Instantiate(Player1, SpawnPoint1.position, SpawnPoint1.rotation);
+        GameObject player1 =Instantiate(ElegirPrefab(0), SpawnPoint1.position, SpawnPoint1.rotation);
         transPlayer?.Invoke(player1.transform);
         Debug.Log("Se mando el primer Player");
         player1.GetComponent<PlayerID>().playerID = 1;
 
-        GameObject player2 = Instantiate(Player2, SpawnPoint2.position, SpawnPoint2.rotation);
+        GameObject player2 = Instantiate(ElegirPrefab(1), SpawnPoint2.position, SpawnPoint2.rotation);
         transPlayer?.Invoke(player2.transform);
         Debug.Log("Se mando el Segundo Player");
         player2.GetComponent<PlayerID>().playerID = 2;
@@ -28,6 +28,14 @@ public class PlayerInitialScript : MonoBehaviour
 
         AsignarDispositivos(player1.GetComponent<PlayerInput>(), player2.GetComponent<PlayerInput>());
         mainCamera.SetActive(false);
+    }
+
+    //CharacterSelect: 0 = personaje del prefab Player1 (Mono), 1 = el del prefab Player2 (Capucha).
+    //Sin seleccion previa (GamePlay abierto directamente) cada jugador usa su prefab de siempre
+    private GameObject ElegirPrefab(int slot)
+    {
+        if (!CharacterSelection.HasSelection) return slot == 0 ? Player1 : Player2;
+        return CharacterSelection.GetCharacter(slot) == 0 ? Player1 : Player2;
     }
 
     //BB-014: los prefabs arrancan con el esquema Gamepad y PlayerInput reparte por su cuenta los dispositivos libres,
